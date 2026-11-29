@@ -1265,12 +1265,13 @@ const goalOf = id => S.goals.find(g=>g.id===id);
 const VM = () => S.ui.viewMonth || thisMonth();
 const isNow = () => VM()===thisMonth();
 
-const isRecProj = id => { const p=projOf(id); return !p || p.kind==="recurring"; };
+const NOPROJ="none";     // 無專案：不算進日常額度、也不算進任何專案；只影響帳戶餘額與統計
+const isRecProj = id => { if(id===NOPROJ) return false; const p=projOf(id); return !p || p.kind==="recurring"; };
 
 /* 一筆交易要不要從本月額度扣，由「來源」決定，不看類別 */
 /* 掛在「日常」以外專案的收入：另外計算，抵該專案的支出，不算進當月收入 */
-function isProjIncome(t){ return t.dir==="in" && !!t.proj && t.proj!=="p0" && !!projOf(t.proj); }
-const isDailyTx=t=>{ const p=projOf(t.proj); return !p||p.id==="p0"; };
+function isProjIncome(t){ return t.dir==="in" && !!t.proj && t.proj!=="p0" && (t.proj===NOPROJ||!!projOf(t.proj)); }
+const isDailyTx=t=>{ if(t.proj===NOPROJ) return false; const p=projOf(t.proj); return !p||p.id==="p0"; };
 /* 某個專案在某個月的淨支出（支出 − 掛在它底下的收入） */
 function envNet(pid,m){
   return S.txns.reduce((a,t)=>{
@@ -1592,7 +1593,8 @@ function calc(){
   const pinc=f=>mtx.filter(t=>isProjIncome(t)&&f(t)).reduce((a,t)=>a+n(t.amount),0);
   const usedDaily=mtx.filter(t=>isDailyTx(t)&&hitsBudget(t)).reduce((a,t)=>a+n(t.amount),0);          // 只算「日常」
   const usedEnv=mtx.filter(t=>isRecProj(t.proj)&&!isDailyTx(t)&&hitsBudget(t)).reduce((a,t)=>a+n(t.amount),0)-pinc(t=>isRecProj(t.proj));
-  const usedProj =mtx.filter(t=>!isRecProj(t.proj)&&hitsBudget(t)).reduce((a,t)=>a+n(t.amount),0)-pinc(t=>!isRecProj(t.proj));
+  const usedProj =mtx.filter(t=>t.proj!==NOPROJ&&!isRecProj(t.proj)&&hitsBudget(t)).reduce((a,t)=>a+n(t.amount),0)-pinc(t=>t.proj!==NOPROJ&&!isRecProj(t.proj));
+  const usedNone =mtx.filter(t=>t.proj===NOPROJ&&hitsBudget(t)).reduce((a,t)=>a+n(t.amount),0);
   const invested =Object.values(actualByGoal).reduce((a,b)=>a+b,0);
 
   const days=monthDays(m);
@@ -1604,7 +1606,7 @@ function calc(){
   const p0cap=dailyCap-allocated;
   const left=p0cap-usedDaily;                 // 每月專案的額度已整筆撥出去，花多花少都不影響這個數字
 
-  return {m,mtx,I,loggedIn,est,estM,salIn,incSrc,C,S:Sk,G,gDetail,buffer,dailyCap,usedDaily,usedEnv,usedProj,invested,
+  return {m,mtx,I,loggedIn,est,estM,salIn,incSrc,C,S:Sk,G,gDetail,buffer,dailyCap,usedDaily,usedEnv,usedProj,usedNone,invested,
           left,days,daysLeft,advance,corrected,allocated,p0cap,
           sched:scheduleFor(m),
           arOpen:S.txns.filter(t=>t.dir==="ar"&&!t.settled),
@@ -2141,7 +2143,7 @@ function parseQ(q){
 function txHay(t){
   const c=catOf(t.cat), a=acctOf(t.acct), a2=acctOf(t.acct2), p=projOf(t.proj), d=t.date;
   const [y,m,dd]=d.split("-");
-  return zen([t.note, c&&c.name, a&&a.name, a2&&a2.name, p&&p.id!=="p0"&&p.name, (DIRALL[t.dir]||{}).label,
+  return zen([t.note, c&&c.name, a&&a.name, a2&&a2.name, p&&p.id!=="p0"&&p.name, t.proj===NOPROJ&&"無專案", (DIRALL[t.dir]||{}).label,
     d, y+"/"+m+"/"+dd, (+m)+"/"+(+dd), m+"/"+dd].filter(Boolean).join(" "));
 }
 function matchTx(t,qs){
@@ -2166,7 +2168,7 @@ function sRow(t,qs){
   const c=catOf(t.cat), a=acctOf(t.acct), a2=acctOf(t.acct2), p=projOf(t.proj), d=t.dir, cy=String(new Date().getFullYear());
   const lbl=(DIRALL[d]||{label:"交易"}).label;
   const tag=(d==="transfer"?[(a?a.name:"—")+" → "+(a2?a2.name:"—")]:[c?c.name:(d==="in"?"收入":"未分類"),a?a.name:(d==="ap"?"別人代墊":"—")])
-    .concat(p&&p.id!=="p0"?[p.name]:[]).concat(d!=="out"&&d!=="in"?[lbl]:[]).join(" · ");
+    .concat(p&&p.id!=="p0"?[p.name]:t.proj===NOPROJ?["無專案"]:[]).concat(d!=="out"&&d!=="in"?[lbl]:[]).join(" · ");
   const sign=d==="in"?"+":isOutDir(d)?"−":"", cls=d==="in"?" in":(d==="transfer"||d==="settle")?" nt":"";
   const [y,m,dd]=t.date.split("-");
   return '<div class="tx" data-sopen="'+t.id+'" role="button" tabindex="0"><span class="d">'+m+'/'+dd+(y!==cy?'<small>'+y+'</small>':'')+'</span>'
@@ -2228,8 +2230,30 @@ document.addEventListener("keydown",e=>{
   else if(e.key==="/"&&!sOpen&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)&&!document.querySelector("dialog[open]")){ e.preventDefault(); openSearch(); }
 });
 
+/* 專案選單：日常、無專案、每月專案，以及期間涵蓋這一天的一次性專案。
+   keep：目前已選、即使不在期間內也保留（編輯舊交易時不會被默默改掉） */
+function projOptions(date,sel,keep){
+  const ok=p=>p.kind!=="oneoff"||!p.start||!p.end||(date>=p.start&&date<=p.end);
+  const list=S.projects.filter(p=>p.id==="p0"||ok(p)||(keep&&p.id===sel));
+  const opt=(v,t)=>'<option value="'+v+'"'+(sel===v?" selected":"")+'>'+t+'</option>';
+  const p0=list.find(p=>p.id==="p0");
+  return (p0?opt("p0",esc(p0.name)):"")+opt(NOPROJ,"無專案（不計入額度）")
+    +list.filter(p=>p.id!=="p0").map(p=>opt(p.id,esc(p.name)+(p.kind==="oneoff"&&p.start&&p.end?"（"+md(new Date(p.start+"T00:00:00"))+"–"+md(new Date(p.end+"T00:00:00"))+"）":""))).join("");
+}
+function projValid(date,id){
+  if(id==="p0"||id===NOPROJ) return true;
+  const p=projOf(id); if(!p) return false;
+  return p.kind!=="oneoff"||!p.start||!p.end||(date>=p.start&&date<=p.end);
+}
+function refreshEntryProj(){
+  const d=$("#e-date").value||todayISO();
+  if(!projValid(d,S.ui.proj)) S.ui.proj=autoProject(d);
+  $("#e-proj").innerHTML=projOptions(d,S.ui.proj,false);
+  $("#e-proj").value=S.ui.proj;
+}
+
 /* ================= 編輯一筆交易 ================= */
-let txId=null;
+let txId=null, txProjOrig="p0";
 function openTx(id){
   const t=S.txns.find(x=>x.id===id); if(!t) return;
   txId=id; const d=t.dir;
@@ -2246,7 +2270,7 @@ function openTx(id){
   $("#tx-acct").innerHTML=opts(t.acct,a=>d==="settle"?a.type!=="card":true);
   $("#tx-acct2Wrap").hidden=d!=="transfer";
   $("#tx-projWrap").hidden=!((d==="out"||d==="ap"||d==="in")&&!t.ruleId);
-  $("#tx-proj").innerHTML=S.projects.map(p=>'<option value="'+p.id+'"'+((t.proj||"p0")===p.id?" selected":"")+'>'+(p.id==="p0"?"無專案（"+esc(p.name)+"）":esc(p.name))+'</option>').join("");
+  $("#tx-proj").innerHTML=projOptions(t.date,t.proj||"p0",true); txProjOrig=t.proj||"p0";
   $("#tx-acct2").innerHTML=opts(t.acct2,()=>true);
   $("#tx-hint").textContent = t.ruleId ? "這筆是固定扣款確認後產生的；改這裡不會動到設定。刪除等於取消確認。"
     : t.stmtOf ? "這筆是卡費繳款；刪除後該期帳單會回到未繳。"
@@ -2265,7 +2289,10 @@ function saveTx(){
   if(t.goal){ const g=goalOf(t.goal); if(g) g.saved=Math.max(0,n(g.saved)+amt-n(t.amount)); }
   t.amount=amt; t.date=date; t.note=$("#tx-note").value.trim(); t.acct=acct; t.acct2=acct2;
   if(!$("#tx-catWrap").hidden) t.cat=$("#tx-cat").value;
-  if(!$("#tx-projWrap").hidden) t.proj=$("#tx-proj").value||"p0";
+  if(!$("#tx-projWrap").hidden){
+    const pj=$("#tx-proj").value||"p0";
+    if(pj!==txProjOrig&&!projValid(date,pj)){ $("#tx-hint").textContent="這個一次性專案的期間不包含 "+date+"，請改日期或換專案。"; return; }
+    t.proj=pj; }
   $("#txDlg").close();
   renderAll(); save(); toast("已更新這筆");
 }
@@ -2280,7 +2307,7 @@ function txRow(t){
   const c=catOf(t.cat), a=acctOf(t.acct), a2=acctOf(t.acct2), p=projOf(t.proj);
   let tag,cls="",sign="−";
   if(t.dir==="transfer"){ tag=(a?a.name:"—")+" → "+(a2?a2.name:"—"); cls=" nt"; sign="⇄ "; }
-  else if(t.dir==="in"){ tag=[c?c.name:"收入",a?a.name:"—"].concat(p&&p.id!=="p0"?[p.name]:[]).join(" · "); cls=" in"; sign="+"; }
+  else if(t.dir==="in"){ tag=[c?c.name:"收入",a?a.name:"—"].concat(p&&p.id!=="p0"?[p.name]:t.proj===NOPROJ?["無專案"]:[]).join(" · "); cls=" in"; sign="+"; }
   else if(t.dir==="ar"){ tag="應收 · "+(a?a.name:"—")+(t.settled?" · 已結清":" · 未收回"); cls=" nt"; }
   else if(t.dir==="ap"){ tag="應付"+(c?" · "+c.name:"")+(t.settled?" · 已結清":" · 未還款"); }
   else if(t.dir==="settle"){
@@ -2289,7 +2316,7 @@ function txRow(t){
     tag="沖銷 · "+(a?a.name:"—"); cls=" nt"; sign=inbound?"+":"−";
   }
   else { tag=[c?c.name:"未分類",a?a.name:"—"]
-    .concat(p&&p.id!=="p0"?[p.name]:[]).join(" · "); }
+    .concat(p&&p.id!=="p0"?[p.name]:t.proj===NOPROJ?["無專案"]:[]).join(" · "); }
   return '<div class="tx" data-id="'+t.id+'"><span class="d">'+t.date.slice(5).replace("-","/")+'</span>'
     +'<span class="m"><b>'+esc(t.note||(DIRALL[t.dir]||{label:"交易"}).label)+'</b><span>'+esc(tag)+'</span></span>'
     +'<span class="a'+cls+'">'+(txMask?MASK:sign+fmt(n(t.amount)))
@@ -2555,7 +2582,8 @@ function buildEntry(){
     ||'<option value="">尚無帳戶</option>';
   $("#e-acct2").innerHTML=S.accounts.map(a=>'<option value="'+a.id+'"'+(u.acct2===a.id?" selected":"")+'>'+esc(a.name)+' · '+(a.currency||"TWD")+'</option>').join("")
     ||'<option value="">尚無帳戶</option>';
-  $("#e-proj").innerHTML=S.projects.map(p=>'<option value="'+p.id+'"'+(u.proj===p.id?" selected":"")+'>'+(p.id==="p0"?"無專案（"+esc(p.name)+"）":esc(p.name))+'</option>').join("");
+  { const d0=$("#e-date").value||defaultDate(); if(!projValid(d0,u.proj)) u.proj=autoProject(d0);
+    $("#e-proj").innerHTML=projOptions(d0,u.proj,false); }
   $("#e-goal").innerHTML='<option value="">不投入目標</option>'
     +S.goals.map(g=>'<option value="'+g.id+'"'+(u.goal===g.id?" selected":"")+'>'+esc(g.name)+'</option>').join("");
 
@@ -2576,9 +2604,10 @@ function entryHint(){
   else if(d==="ar") h="應收：你先墊錢。帳戶餘額減少，但不是你的消費，所以不扣日常額度。對方還錢時到本月頁結清。";
   else if(d==="ap") h="應付：別人先付。這是你的消費會扣日常額度，但帳戶餘額不變，直到你還款結清。";
   else if(d==="in") h=((acctOf(S.ui.acct)||{}).type==="card"?"記在信用卡的收入（退刷、回饋金）會沖減該期帳單。":"")
-    +(p&&p.id!=="p0"?"這筆掛在「"+p.name+"」專案，用來抵該專案的支出，不算進當月收入。":"收入會自動成為當月試算的收入來源。");
+    +(S.ui.proj===NOPROJ?"無專案的收入不算進當月收入，只增加帳戶餘額。":p&&p.id!=="p0"?"這筆掛在「"+p.name+"」專案，用來抵該專案的支出，不算進當月收入。":"收入會自動成為當月試算的收入來源。");
   else if(S.ui.goal && d==="out") h="選了投入目標的話，這筆不扣額度，會取代該目標的當月預估提撥，差額自動回到額度。";
   
+  else if(S.ui.proj===NOPROJ) h="無專案：不扣日常額度，也不扣任何專案，首頁的還能花不變；帳戶餘額照常減少。";
   else if(p&&p.id!=="p0") h="記在「"+p.name+"」專案，從專案額度扣，不影響日常額度。";
   else h="記在日常，從當月日常額度扣。";
   $("#e-hint").textContent=h;
@@ -3296,7 +3325,8 @@ document.addEventListener("input", e=>{
   else if(t.id==="i-buf") S.bufferPct=n(t.value);
   else if(t.id==="i-day"){ S.payDay=Math.min(28,Math.max(1,n(t.value))); buildLists(); }
   else if(t.id==="e-amt"||t.id==="e-note"||t.id==="impBox"||/^sa-/.test(t.id)||/^ad-/.test(t.id)||/^ed-/.test(t.id)) return;
-  else if(t.id==="e-date"){ const p=autoProject(t.value); if(p!==S.ui.proj){ S.ui.proj=p; buildEntry(); }
+  else if(t.id==="tx-date"){ const cur=$("#tx-proj").value; $("#tx-proj").innerHTML=projOptions(t.value,cur,cur===txProjOrig); if(!$("#tx-proj").value) $("#tx-proj").value="p0"; return; }
+  else if(t.id==="e-date"){ const p=autoProject(t.value); if(p!==S.ui.proj&&p!=="p0"){ S.ui.proj=p; } refreshEntryProj(); entryHint();
     if(t.value&&mk(t.value)===VM()&&t.value!==calDay){ calDay=t.value; paintTxList(calc()); } return; }
   else if(t.id==="mJump"){ if(/^\d{4}-\d{2}$/.test(t.value)){ S.ui.viewMonth=t.value; $("#e-date").value=defaultDate(); renderAll(); save(); } return; }
   else if(t.dataset.k){
@@ -3471,7 +3501,7 @@ document.addEventListener("click", async e=>{
   const cd=t.closest("[data-calday]");
   if(cd){
     calDay=cd.dataset.calday; $("#e-date").value=calDay;
-    const pj=autoProject(calDay); if(pj!==S.ui.proj){ S.ui.proj=pj; buildEntry(); $("#e-date").value=calDay; }
+    const pj=autoProject(calDay); if(pj!=="p0") S.ui.proj=pj; refreshEntryProj(); entryHint();
     paintTxList(calc()); return;
   }
   const ct=t.closest("[data-cardtab]");
