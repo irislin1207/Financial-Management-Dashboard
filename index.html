@@ -31,24 +31,26 @@
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   /* 深色：MOTHER EARTH 當底，其餘四色浮上來當字 */
-  --paper:#2A1A14; --surface:#372319; --surface-2:#432D22; --field:#40291F;
-  --ink:#F4F1E2; --ink-2:#D3C8B4; --ink-3:#A39280;
-  --rule:#4A3227; --rule-strong:#5E4133;
-  --accent:#9CCBE8; --accent-ink:#BBDCF2; --accent-soft:#1E3A4A; --on-accent:#22303A;
-  --focus:#F0CE84; --focus-soft:#46341A;
-  --good:#A8BF7E; --crit:#E29079; --crit-soft:#47251C;
-  --c1:#9CCBE8; --c2:#F0CE84; --c3:#A8BF7E; --c4:#E29079;
-  --c5:#6FA7C6; --c6:#C9A664; --c7:#879466; --c8:#B49C8C;
+  /* 深色：中性的黑灰底，不帶咖啡色；文字對比都在 5.4:1 以上 */
+  --paper:#141517; --surface:#1F2023; --surface-2:#2A2C30; --field:#24262A;
+  --ink:#F3F3F1; --ink-2:#C8CACE; --ink-3:#9EA2A8;
+  --rule:#2E3034; --rule-strong:#3D4046;
+  --accent:#8FC6EC; --accent-ink:#B9DDF6; --accent-soft:#1C3242; --on-accent:#0E1A23;
+  --focus:#F0CE84; --focus-soft:#3A3322;
+  --good:#A9C77F; --crit:#F0A08A; --crit-soft:#3E2622;
+  --c1:#8FC6EC; --c2:#F0CE84; --c3:#A9C77F; --c4:#F0A08A;
+  --c5:#6FA7C6; --c6:#C9A664; --c7:#8E9A72; --c8:#A9A3B8;
 }}
 :root[data-theme="dark"]{
-  --paper:#2A1A14; --surface:#372319; --surface-2:#432D22; --field:#40291F;
-  --ink:#F4F1E2; --ink-2:#D3C8B4; --ink-3:#A39280;
-  --rule:#4A3227; --rule-strong:#5E4133;
-  --accent:#9CCBE8; --accent-ink:#BBDCF2; --accent-soft:#1E3A4A; --on-accent:#22303A;
-  --focus:#F0CE84; --focus-soft:#46341A;
-  --good:#A8BF7E; --crit:#E29079; --crit-soft:#47251C;
-  --c1:#9CCBE8; --c2:#F0CE84; --c3:#A8BF7E; --c4:#E29079;
-  --c5:#6FA7C6; --c6:#C9A664; --c7:#879466; --c8:#B49C8C;
+  /* 深色：中性的黑灰底，不帶咖啡色；文字對比都在 5.4:1 以上 */
+  --paper:#141517; --surface:#1F2023; --surface-2:#2A2C30; --field:#24262A;
+  --ink:#F3F3F1; --ink-2:#C8CACE; --ink-3:#9EA2A8;
+  --rule:#2E3034; --rule-strong:#3D4046;
+  --accent:#8FC6EC; --accent-ink:#B9DDF6; --accent-soft:#1C3242; --on-accent:#0E1A23;
+  --focus:#F0CE84; --focus-soft:#3A3322;
+  --good:#A9C77F; --crit:#F0A08A; --crit-soft:#3E2622;
+  --c1:#8FC6EC; --c2:#F0CE84; --c3:#A9C77F; --c4:#F0A08A;
+  --c5:#6FA7C6; --c6:#C9A664; --c7:#8E9A72; --c8:#A9A3B8;
 }
 
 *{box-sizing:border-box}
@@ -441,14 +443,14 @@ details.acc>.bd{display:flex; flex-direction:column; padding:0 17px 8px 31px}
   --paper:#FBF6EA; --surface:#FFFFFF; --surface-2:#F4EEDF; --field:#FFFFFF;
   --rule:#F0E9D8; --rule-strong:#E0D8C2;
   --good-soft:#E3EAD3; --good-ink:#47552F; --focus-ink:#6E4D0F; --crit-ink:#853C28;
-  --shadow:0 6px 20px rgba(81,50,41,.14);
+  --shadow:0 6px 20px rgba(81,50,41,.14); --nav-shadow:0 -4px 18px rgba(81,50,41,.12);
   --ease:cubic-bezier(.22,.8,.24,1); --spring:cubic-bezier(.3,1.5,.5,1);
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --good-soft:#2C3520; --good-ink:#A8BF7E; --focus-ink:#F0CE84; --crit-ink:#E29079; --shadow:0 6px 20px rgba(0,0,0,.45);
+  --good-soft:#252F1F; --good-ink:#B9D492; --focus-ink:#F3D693; --crit-ink:#F4AE9A; --shadow:0 6px 20px rgba(0,0,0,.55); --nav-shadow:0 -4px 18px rgba(0,0,0,.5);
 }}
 :root[data-theme="dark"]{
-  --good-soft:#2C3520; --good-ink:#A8BF7E; --focus-ink:#F0CE84; --crit-ink:#E29079; --shadow:0 6px 20px rgba(0,0,0,.45);
+  --good-soft:#252F1F; --good-ink:#B9D492; --focus-ink:#F3D693; --crit-ink:#F4AE9A; --shadow:0 6px 20px rgba(0,0,0,.55); --nav-shadow:0 -4px 18px rgba(0,0,0,.5);
 }
 html{overflow-x:clip}
 .wrap{position:relative; overflow-x:clip}
@@ -566,7 +568,7 @@ dialog[open] .sheet{animation:popIn .32s var(--spring) both}
 @media (max-width:720px){
   .wrap{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
   nav{left:0; right:0; bottom:0; border-radius:22px 22px 0 0;
-    padding:8px 10px calc(6px + env(safe-area-inset-bottom,0px)); box-shadow:0 -4px 18px rgba(81,50,41,.12)}
+    padding:8px 10px calc(6px + env(safe-area-inset-bottom,0px)); box-shadow:var(--nav-shadow)}
   #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 }
 
