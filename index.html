@@ -567,7 +567,7 @@ dialog[open] .sheet{animation:popIn .32s var(--spring) both}
     background:var(--surface); border:0; border-radius:999px; box-shadow:var(--shadow); max-width:none}
   nav button{padding:6px 2px; min-height:48px; border-top:0}
   nav button[aria-selected="true"]{background:none}
-  nav .nav-ind{background:var(--accent-soft); box-shadow:none}
+  nav .nav-ind{background:var(--accent-soft); box-shadow:none; border-radius:50%}
   nav button[data-t="entry"] svg{width:54px; height:54px; padding:13px; margin-top:-28px; border:4px solid var(--paper); box-shadow:none}
   .btn.nav{width:44px; height:44px}
   .sch .act input{width:78px}
@@ -722,7 +722,8 @@ input.mask{-webkit-text-security:disc; text-security:disc}
 /* ---------- v3.7：略過本月、發薪週期、類別明細頁 ---------- */
 .sch.skip{opacity:.55} .sch.skip .nm b{text-decoration:line-through}
 .sch .act .btn.x.sk{width:36px; height:36px}
-#statMain,#statSub{display:flex; flex-direction:column; gap:14px}
+#statMain,#statSub,#stabBody{display:flex; flex-direction:column; gap:14px}
+.stabs{margin-bottom:0}
 #projSub{display:flex; flex-direction:column; gap:12px}
 .psum{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px}
 .psum span{display:flex; flex-direction:column; gap:1px; background:var(--paper); border-radius:12px; padding:8px 10px; min-width:0}
@@ -851,7 +852,7 @@ details.cat>.bd{padding:0 17px 8px 31px}
 </header>
 
 <nav role="tablist"><i class="nav-ind" id="navInd" aria-hidden="true"></i>
-  <button role="tab" aria-selected="true"  data-t="now"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9"/><path d="M12 7v5l3 2"/></svg><span>本月</span></button>
+  <button role="tab" aria-selected="true"  data-t="now"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9"/><path d="M12 7v5l3 2"/></svg><span>首頁</span></button>
   <button role="tab" aria-selected="false" data-t="acct"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19"/></svg><span>帳戶</span></button>
   <button role="tab" aria-selected="false" data-t="entry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 3.2h5.6l-1.6 3.3h-2.4z"/><path d="M10.6 6.5C6.6 8.4 4.3 12 4.3 15.2c0 3.3 2.6 5.6 5.8 5.6h3.8c3.2 0 5.8-2.3 5.8-5.6 0-3.2-2.3-6.8-6.3-8.7"/><path d="M14.1 11.6c-.4-.7-1.2-1.1-2.1-1.1-1.2 0-2.1.6-2.1 1.5 0 2.2 4.3 1.1 4.3 3.3 0 .9-.9 1.5-2.2 1.5-.9 0-1.8-.4-2.2-1.1M12 9.4v1.1M12 16.8v1.1"/></svg><span>記帳</span></button>
   <button role="tab" aria-selected="false" data-t="stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>統計</span></button>
@@ -951,7 +952,13 @@ details.cat>.bd{padding:0 17px 8px 31px}
       <div id="catDetail"></div></div>
   </div>
   <div id="statMain">
-  <div class="card">
+  <div class="atabs stabs"><div class="row0" id="stabRow" role="group" aria-label="統計類別">
+    <button type="button" data-stab="sum" aria-pressed="true"><span>統計</span></button>
+    <button type="button" data-stab="rec" aria-pressed="false"><span>週期性</span></button>
+    <button type="button" data-stab="one" aria-pressed="false"><span>一次性</span></button>
+    <i class="ul" id="stabUl" aria-hidden="true"></i></div></div>
+  <div id="stabBody">
+  <div class="card" data-sgrp="sum">
     <div class="hd"><h2>類別佔比</h2>
       <span style="display:flex;gap:5px">
         <button class="btn sm" data-scope="daily" aria-pressed="true">只看日常</button>
@@ -961,17 +968,18 @@ details.cat>.bd{padding:0 17px 8px 31px}
     <div class="bd tight sep" id="catMore"></div>
   </div>
 
-  <div class="card"><div class="hd"><h2>週期性專案</h2><button class="btn sm" data-addproj="recurring">＋ 新增</button></div>
+  <div class="card" data-sgrp="rec"><div class="hd"><h2>週期性專案</h2><button class="btn sm" data-addproj="recurring">＋ 新增</button></div>
     <div class="bd"><p class="meta" id="recAlloc">—</p></div>
     <div class="bd tight" style="border-top:1px solid var(--rule)" id="recProj"></div>
   </div>
 
-  <div class="card"><div class="hd"><h2>一次性專案</h2><button class="btn sm" data-addproj="oneoff">＋ 新增</button></div>
+  <div class="card" data-sgrp="one"><div class="hd"><h2>一次性專案</h2><button class="btn sm" data-addproj="oneoff">＋ 新增</button></div>
     <div class="bd tight" id="oneProj"></div>
   </div>
 
-  <div class="card"><div class="hd"><h2>近 3 個月趨勢</h2><span class="fl">日常支出</span></div>
+  <div class="card" data-sgrp="sum"><div class="hd"><h2>近 3 個月趨勢</h2><span class="fl">日常支出</span></div>
     <div class="bd"><div class="bars" id="trend"></div></div></div>
+  </div>
   </div>
 </div>
 
@@ -1151,7 +1159,7 @@ details.cat>.bd{padding:0 17px 8px 31px}
   <div data-sec="fixed" hidden>
     <div class="card"><div class="hd"><h2>固定支出</h2><button class="btn sm" data-add2="fixed">＋ 新增</button></div>
       <div class="bd tight" id="l-fixed"></div>
-      <div class="bd sep"><p class="note"><b>設定完成後就不用再手動記帳</b>，到本月頁的「待確認扣款」點確認，就會自動併入記帳明細。</p></div></div>
+      <div class="bd sep"><p class="note"><b>設定完成後就不用再手動記帳</b>，到首頁的「待確認扣款」點確認，就會自動併入記帳明細。</p></div></div>
   </div>
 
   <div data-sec="annual" hidden>
@@ -1218,7 +1226,7 @@ details.cat>.bd{padding:0 17px 8px 31px}
       <div class="bd">
         <div class="row sel"><label for="i-home">預設頁面<span class="hint">每次打開先看到哪一頁</span></label>
           <select id="i-home">
-            <option value="now">本月</option>
+            <option value="now">首頁</option>
             <option value="acct">帳戶</option>
             <option value="entry">記帳</option>
             <option value="stat">統計</option>
@@ -1470,8 +1478,18 @@ function moveInd(ind,b,opacity){
   if(first){ void ind.offsetWidth; ind.classList.remove("noanim"); ind.dataset.ready="1"; }
 }
 function moveNavInd(){
-  const b=document.querySelector('nav button[aria-selected="true"]');
-  moveInd($("#navInd"), b, (b&&isMobile()&&b.dataset.t==="entry")?0:1);
+  const b=document.querySelector('nav button[aria-selected="true"]'), ind=$("#navInd");
+  if(b&&ind&&isMobile()&&b.offsetWidth){
+    // 手機：圓形色塊，以按鈕中心為圓心
+    const d=Math.min(b.offsetWidth,b.offsetHeight+6), first=!ind.dataset.ready;
+    if(first) ind.classList.add("noanim");
+    ind.style.width=d+"px"; ind.style.height=d+"px";
+    ind.style.transform="translate("+(b.offsetLeft+(b.offsetWidth-d)/2)+"px,"+(b.offsetTop+(b.offsetHeight-d)/2)+"px)";
+    ind.style.opacity=b.dataset.t==="entry"?"0":"1";
+    if(first){ void ind.offsetWidth; ind.classList.remove("noanim"); ind.dataset.ready="1"; }
+    return;
+  }
+  moveInd(ind, b, 1);
 }
 function moveDirInd(){ moveInd($("#dirInd"), document.querySelector('#dirBar [aria-pressed="true"]')); }
 function resetInd(){ ["#navInd","#dirInd"].forEach(q=>{ const i=$(q); if(i) delete i.dataset.ready; }); moveNavInd(); moveDirInd(); }
@@ -2503,7 +2521,20 @@ function openMPop(on){
   pop.hidden=!on; b.setAttribute("aria-expanded",String(on));
   if(on&&matchMedia("(hover:hover) and (pointer:fine)").matches){ const c=pop.querySelector('[aria-pressed="true"]')||pop.querySelector("button"); c&&c.focus(); }
 }
-let statSec=null, statDir="f", catOpen={}, projSubName="";
+let statSec=null, statDir="f", catOpen={}, projSubName="", statTab="sum";
+try{ const v=localStorage.getItem("yuyu.statTab"); if(v==="rec"||v==="one") statTab=v; }catch(e){}
+function applyStatTab(){
+  document.querySelectorAll("#stabRow [data-stab]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.stab===statTab)));
+  document.querySelectorAll("#stabBody [data-sgrp]").forEach(c=>{ c.hidden=c.dataset.sgrp!==statTab; });
+  requestAnimationFrame(moveStabUl);
+}
+function moveStabUl(){
+  const b=document.querySelector('#stabRow [data-stab="'+statTab+'"]'), ul=$("#stabUl"); if(!b||!ul||!b.offsetWidth) return;
+  const sp=b.querySelector("span")||b, row=b.parentElement, rr=row.getBoundingClientRect(), sr=sp.getBoundingClientRect();
+  const first=!ul.dataset.ready; if(first) ul.style.transition="none";
+  ul.style.width=sr.width+"px"; ul.style.transform="translateX("+(sr.left-rr.left+row.scrollLeft)+"px)";
+  if(first){ void ul.offsetWidth; ul.style.transition=""; ul.dataset.ready="1"; }
+}
 const PROJ_TOP=3;
 function projMore(p,rows){ return rows.length>PROJ_TOP?'<button class="mrow pmore" type="button" data-projall="'+p.id+'"><span class="t">查看全部 '+rows.length+' 筆明細</span><span class="ar">›</span></button>':''; }
 let projFilter="all", projAsc=false;
@@ -2536,6 +2567,7 @@ function renderStatSub(animate){
   $("#projSub").hidden=!pj; $("#catSub").hidden=!on||pj;
   if(on) setHTML($("#statCrumb"),'<button class="bk" data-sback2>‹ 統計</button><span class="now">'+(pj?esc(projSubName):"類別明細")+'</span>');
   if(animate!==false){ setupDir=statDir; anim(on?$("#statSub"):$("#statMain")); }
+  if(!on) applyStatTab();
 }
 function paintStat(r){
   const scope=S.ui.scope||"daily";
@@ -2584,8 +2616,7 @@ function paintStat(r){
       +'<span class="pill">'+(p.id==="p0"?"每月重置 · 首頁的還能花":"每月 +"+fmt(n(p.cap))+" · 剩餘結轉")+'</span>'
       +'<button class="btn sm" data-edit="projects:'+p.id+'">編輯</button></span></div>'
       +'<div class="pbar"><i style="width:'+pct.toFixed(1)+'%;background:'+(left<0?"var(--crit)":"var(--accent)")+'"></i></div>'
-      +'<div class="meta">'+(inc>0?'支出 '+fmt(gross)+'　收入 <b style="color:var(--good-ink)">+'+fmt(inc)+'</b><br>淨支出':'已用')
-      +' <b>'+fmt(net)+'</b> / '+(isEnv?'可用':'上限')+' <b>'+fmt(cap)+'</b>　'
+      +'<div class="meta">合計 <b>'+fmt(net)+'</b> / '+(isEnv?'可用':'上限')+' <b>'+fmt(cap)+'</b>　'
       +(left<0?'<span style="color:var(--crit)">超支 '+fmt(-left)+(isEnv?'，下個月的額度會先扣掉':'')+'</span>':'剩餘 <b>'+fmt(left)+'</b>'+(isEnv&&left>0?'（月底結轉到下個月）':''))
       +(isEnv&&carry!==0?'<br>本月額度 '+fmt(n(p.cap))+'　'+(carry>0?'上月結轉 <b style="color:var(--good-ink)">+'+fmt(carry)+'</b>':'上月超支 <b style="color:var(--crit-ink)">−'+fmt(-carry)+'</b>'):'')+'</div>'
       +'<div class="dtl">'+(rows.slice(0,PROJ_TOP).map(txRow).join("")||'<p class="empty">尚無紀錄。</p>')+'</div>'+projMore(p,rows)+'</div>';
@@ -2616,7 +2647,7 @@ function paintStat(r){
       +'<span class="pill'+(over?" r":" g")+'">'+(p.start?p.start.slice(5).replace("-","/")+"–"+p.end.slice(5).replace("-","/"):"未設期間")+'</span>'
       +'<button class="btn sm" data-edit="projects:'+p.id+'">編輯</button></span></div>'
       +'<div class="pbar"><i style="width:'+pct.toFixed(1)+'%;background:'+(over?"var(--crit)":"var(--focus)")+'"></i></div>'
-      +projSum(gross,inc,net,cap,"上限")+'<br>'+note+'</div>'
+      +'<div class="meta">合計 <b>'+fmt(net)+'</b> / 上限 <b>'+fmt(cap)+'</b><br>'+note+'</div>'
       +'<div class="dtl">'+(rows.slice(0,PROJ_TOP).map(txRow).join("")||'<p class="empty">尚無紀錄。</p>')+'</div>'+projMore(p,rows)+'</div>';
     if(statSec==="proj:"+p.id) paintProjSub(r,p,rows,projSum(gross,inc,net,cap,"上限",true)+'<br>'+note+'</div>');
     return h;
@@ -2636,7 +2667,7 @@ function paintStat(r){
 
 let acctSec=null, acctDir="f", cardTab={id:null,tab:null};
 let acctTab="all"; try{ const v=localStorage.getItem("yuyu.acctTab"); if(["all","cash","bank","sec","card"].includes(v)) acctTab=v; }catch(e){}
-if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>requestAnimationFrame(moveAtabUl));
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>requestAnimationFrame(()=>{ moveAtabUl(); moveStabUl(); }));
 document.addEventListener("scroll",e=>{ if(e.target&&e.target.id==="atabRow"){ const r0=e.target; r0.classList.toggle("ovf", r0.scrollLeft+r0.clientWidth<r0.scrollWidth-2); } },true);
 function moveAtabUl(){
   { const r0=$("#atabRow"); if(r0) r0.classList.toggle("ovf", r0.scrollWidth>r0.clientWidth+1 && r0.scrollLeft+r0.clientWidth<r0.scrollWidth-2); }
@@ -2842,7 +2873,7 @@ function entryHint(){
   let h="";
   if(!S.accounts.length) h="還沒有任何帳戶。請先到帳戶頁新增，才能記帳。";
   else if(d==="transfer") h="轉帳只改兩個帳戶的餘額，不計入類別，也不扣日常額度。領錢請選銀行轉現金。";
-  else if(d==="ar") h="應收：你先墊錢。帳戶餘額減少，但不是你的消費，所以不扣日常額度。對方還錢時到本月頁結清。";
+  else if(d==="ar") h="應收：你先墊錢。帳戶餘額減少，但不是你的消費，所以不扣日常額度。對方還錢時到首頁結清。";
   else if(d==="ap") h="應付：別人先付。這是你的消費會扣日常額度，但帳戶餘額不變，直到你還款結清。";
   else if(d==="in") h=((acctOf(S.ui.acct)||{}).type==="card"?"記在信用卡的收入（退刷、回饋金）會沖減該期帳單。":"")
     +(S.ui.proj===NOPROJ?"無專案的收入不算進當月收入，只增加帳戶餘額。":p&&p.id!=="p0"?"這筆掛在「"+p.name+"」專案，用來抵該專案的支出，不算進當月收入。":"收入會自動成為當月試算的收入來源。");
@@ -3000,7 +3031,7 @@ function adApply(){
 const DIRNAME={split:"各付各的",iPay:"我付全額",theyPay:"對方付全額"};
 const EDITORS={
   fixed:{ title:"固定支出", listEmpty:"還沒有固定支出。房租、電信、貸款這類每月同額的支出放這裡。",
-    hint:"金額已在試算扣除。扣款日到了，在本月頁按確認即可，不需要另外記帳。",
+    hint:"金額已在試算扣除。扣款日到了，在首頁按確認即可，不需要另外記帳。",
     blank:()=>({id:uid(),name:"",amount:0,day:1,acct:"",cat:""}),
     fields:[{k:"name",label:"名稱",type:"text",ph:"例如：房租"},
             {k:"amount",label:"每月金額",type:"num"},
@@ -3573,7 +3604,7 @@ function xlApply(){
   S=normalize(S);
   XL.sheets=null; XL.plan=null; $("#xlFile").value=""; xlPaint();
   applyTheme(); renderAll(); save();
-  $("#xlNote").textContent="已匯入 "+p.total+" 筆。到帳戶頁與本月頁確認數字是否正確。";
+  $("#xlNote").textContent="已匯入 "+p.total+" 筆。到帳戶頁與首頁確認數字是否正確。";
   toast("已匯入 "+p.total+" 筆");
 }
 document.addEventListener("change", async e=>{
@@ -3778,6 +3809,12 @@ document.addEventListener("click", async e=>{
   { const pa=t.closest("[data-projall]"); if(pa){ projFilter="all"; statSec="proj:"+pa.dataset.projall; statDir="f"; paint(); renderStatSub(); window.scrollTo(0,0); return; } }
   if(t.closest("[data-statall]")){ statSec="cat"; statDir="f"; renderStatSub(); window.scrollTo(0,0); return; }
   if(t.closest("[data-sback2]")){ statSec=null; statDir="b"; renderStatSub(); window.scrollTo(0,0); return; }
+  const stb=t.closest("[data-stab]");
+  if(stb){ if(stb.dataset.stab!==statTab){ const K=["sum","rec","one"], dir=K.indexOf(stb.dataset.stab)>K.indexOf(statTab)?1:-1;
+      statTab=stb.dataset.stab; try{ localStorage.setItem("yuyu.statTab",statTab); }catch(e){}
+      applyStatTab(); const B=$("#stabBody");
+      if(B.animate&&!RM()) B.animate([{opacity:0,transform:"translateX("+(dir*18)+"px)"},{opacity:1,transform:"none"}],{duration:220,easing:EASE}); }
+    return; }
   const atb=t.closest("[data-atab]");
   if(atb){ if(atb.dataset.atab!==acctTab){ const dir=["all","cash","bank","sec","card"].indexOf(atb.dataset.atab)>["all","cash","bank","sec","card"].indexOf(acctTab)?1:-1;
       acctTab=atb.dataset.atab; try{ localStorage.setItem("yuyu.acctTab",acctTab); }catch(e){}
@@ -3985,7 +4022,7 @@ function applyTheme(){
     });
   }catch(e){}
 }
-const TABNAME={now:"本月",acct:"帳戶",entry:"記帳",stat:"統計",setup:"設定"};
+const TABNAME={now:"首頁",acct:"帳戶",entry:"記帳",stat:"統計",setup:"設定"};
 const TABS=["now","acct","entry","stat","setup"];
 let curTab=null, tabDone=null; const tabScroll={};
 function goTab(tab){
@@ -4023,7 +4060,7 @@ function goTab(tab){
     tabDone=done;
     a2.onfinish=()=>{ if(tabDone===done){ done(); tabDone=null; } };
   }
-  moveNavInd(); if(tab==="acct") requestAnimationFrame(moveAtabUl);
+  moveNavInd(); if(tab==="acct") requestAnimationFrame(moveAtabUl); if(tab==="stat") applyStatTab();
   // 進記帳頁一律先看月曆
   if(tab==="entry"&&prev!=="entry"&&txView!=="cal"){ txView="cal"; paintTxList(calc()); }
 }
@@ -4049,7 +4086,7 @@ document.addEventListener("touchend",e=>{
   const i=TABS.indexOf(curTab)+(dx<0?1:-1);
   if(i>=0&&i<TABS.length) goTab(TABS[i]);
 },{passive:true});
-window.addEventListener("resize",()=>{ resetInd(); const u=$("#atabUl"); if(u) delete u.dataset.ready; moveAtabUl(); });
+window.addEventListener("resize",()=>{ resetInd(); const u=$("#atabUl"); if(u) delete u.dataset.ready; moveAtabUl(); const su=$("#stabUl"); if(su) delete su.dataset.ready; moveStabUl(); });
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(resetInd);
 
 /* 設定首頁的卡片可用鍵盤操作 */
