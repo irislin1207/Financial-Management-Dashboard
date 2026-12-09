@@ -2600,12 +2600,14 @@ function paintStat(r){
 
 let acctSec=null, acctDir="f", cardTab={id:null,tab:null};
 let acctTab="all"; try{ const v=localStorage.getItem("yuyu.acctTab"); if(["all","cash","bank","sec","card"].includes(v)) acctTab=v; }catch(e){}
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>requestAnimationFrame(moveAtabUl));
 function moveAtabUl(){
   const b=document.querySelector('#atabRow [data-atab="'+acctTab+'"]'), ul=$("#atabUl"); if(!b||!ul||!b.offsetWidth) return;
   const sp=b.querySelector("span")||b;
   const first=!ul.dataset.ready;
   if(first) ul.style.transition="none";
-  ul.style.width=sp.offsetWidth+"px"; ul.style.transform="translateX("+(b.offsetLeft+sp.offsetLeft)+"px)";
+  const row=b.parentElement, rr=row.getBoundingClientRect(), sr=sp.getBoundingClientRect();
+  ul.style.width=sr.width+"px"; ul.style.transform="translateX("+(sr.left-rr.left+row.scrollLeft)+"px)";
   if(first){ void ul.offsetWidth; ul.style.transition=""; ul.dataset.ready="1"; }
   if(b.scrollIntoView&&b.offsetLeft+b.offsetWidth>b.parentElement.clientWidth+b.parentElement.scrollLeft) b.scrollIntoView({inline:"nearest",block:"nearest"});
 }
