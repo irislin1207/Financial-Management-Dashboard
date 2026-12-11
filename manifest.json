@@ -1,6 +1,6 @@
 {
-  "name": "餘裕",
-  "short_name": "餘裕",
+  "name": "Cashwish",
+  "short_name": "Cashwish",
   "description": "個人金流管理：這個月還能花多少",
   "start_url": "./index.html",
   "scope": "./",
@@ -10,8 +10,17 @@
   "theme_color": "#FBF6EA",
   "lang": "zh-Hant",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
   ]
 }

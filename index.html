@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>餘裕</title>
+<title>Cashwish</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap">
@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="餘裕">
+<meta name="apple-mobile-web-app-title" content="Cashwish">
 <style>
 :root{
   --font:"Microsoft JhengHei","微軟正黑體","PingFang TC","Noto Sans TC","Heiti TC",system-ui,-apple-system,sans-serif;
@@ -70,6 +70,7 @@ header{padding-block:22px 12px; display:flex; flex-direction:column; gap:10px}
 #saveState{font-family:var(--font); font-size:.7rem; color:var(--ink-3); white-space:nowrap}
 #saveState.on{color:var(--accent)}
 .mnav{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.mnav[hidden]{display:none!important}
 .mnav .lbl{font-family:var(--font); font-size:.95rem; font-weight:600; min-width:92px; text-align:center}
 .mnav .sub{font-family:var(--font); font-size:.7rem; color:var(--ink-3)}
 .mnav{position:relative}
@@ -182,6 +183,11 @@ input:disabled,select:disabled{opacity:.5}
 .chip[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:var(--on-accent)}
 .chip small{opacity:.65; font-size:.8em; margin-left:3px}
 .grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.notesug{display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:-4px; padding:10px; border-radius:14px; background:var(--paper);
+  animation:mpopIn .16s ease}
+.notesug .lb{width:100%; font-size:.74rem; color:var(--ink-3)}
+.notesug .chip{max-width:100%; overflow:hidden; text-overflow:ellipsis; padding:7px 12px; min-height:36px}
+.notesug .chip.mine{border-color:var(--accent); color:var(--accent-ink)}
 .fld{display:flex; flex-direction:column; gap:4px}
 .fld>span{font-size:.73rem; color:var(--ink-3); font-family:var(--font); letter-spacing:.05em}
 .dirbar{display:flex; gap:4px; flex-wrap:wrap}
@@ -295,6 +301,10 @@ dialog::backdrop{background:rgba(8,12,10,.5)}
 #gate[hidden]{display:none}
 .gatebox{display:flex; flex-direction:column; align-items:center; gap:14px; text-align:center; max-width:320px}
 .gatemark{font-size:2rem; font-weight:600; letter-spacing:.06em; color:var(--ink)}
+.brand{display:inline-flex; align-items:center; gap:8px; letter-spacing:-.02em!important; font-weight:800!important}
+.brand svg{width:1.25em; height:1.25em; color:var(--accent); flex:none}
+.brand .w{color:var(--accent); font-weight:600}
+.gatemark.brand{font-size:2.2rem; justify-content:center}
 .gatelede{font-size:.9rem; color:var(--ink-2); line-height:1.75}
 #gate .note{min-height:1.4em}
 .acctrow{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap}
@@ -743,6 +753,8 @@ input.mask{-webkit-text-security:disc; text-security:disc}
 .psort svg{width:18px; height:18px}
 .blk .pmore{border:0; border-radius:12px; background:var(--paper); color:var(--accent-ink); font-weight:700; padding:12px 14px; min-height:44px}
 .blk .pmore .t{font-weight:700}
+.dmnav{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.dmnav b{min-width:96px; text-align:center; font-size:.95rem}
 .ofold .ohd{display:flex; align-items:center; gap:8px}
 .ofold .otog{flex:1; min-width:0; display:grid; grid-template-columns:18px 1fr auto; gap:8px; align-items:center; min-height:44px;
   border:0; background:none; padding:0; font:inherit; color:var(--ink); text-align:left; cursor:pointer}
@@ -839,7 +851,7 @@ details.cat>.bd{padding:0 17px 8px 31px}
 <body>
 <div id="gate">
   <div class="gatebox">
-    <div class="gatemark">餘裕</div>
+    <div class="gatemark brand"><svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M33.5 9.8A17 17 0 1 0 40.5 21"/><circle cx="24" cy="26" r="10.5" stroke-width="2" opacity=".55"/><path d="M39 5.5v9M34.5 10h9"/></svg><span>Cash<span class="w">wish</span></span></div>
     <p class="gatelede">用 Google 帳號登入，資料會同步到你所有裝置。</p>
     <button class="btn pri" id="signin" style="padding:11px 20px">使用 Google 登入</button>
     <p class="note" id="gateMsg">連線中…</p>
@@ -848,7 +860,7 @@ details.cat>.bd{padding:0 17px 8px 31px}
 
 <div class="wrap">
 <header>
-  <div class="hrow"><h1>餘裕</h1><span class="hact"><span id="saveState">載入中…</span>
+  <div class="hrow"><h1 class="brand"><svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M33.5 9.8A17 17 0 1 0 40.5 21"/><circle cx="24" cy="26" r="10.5" stroke-width="2" opacity=".55"/><path d="M39 5.5v9M34.5 10h9"/></svg><span>Cash<span class="w">wish</span></span></h1><span class="hact"><span id="saveState">載入中…</span>
     <button class="sbtn" id="searchBtn" type="button" aria-label="搜尋交易" title="搜尋交易"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button></span></div>
   <div class="mnav">
     <button class="btn nav" id="mPrev" aria-label="上個月">←</button>
@@ -1031,8 +1043,9 @@ details.cat>.bd{padding:0 17px 8px 31px}
       </div>
       <div class="grid2">
         <label class="fld"><span>日期</span><input type="date" id="e-date"></label>
-        <label class="fld"><span id="noteLbl">備註 / 商家</span><input type="text" id="e-note" list="noteList" placeholder="選填" autocomplete="off"><datalist id="noteList"></datalist></label>
+        <label class="fld"><span id="noteLbl">備註 / 商家</span><input type="text" id="e-note" placeholder="選填" autocomplete="off" aria-controls="noteSug"></label>
       </div>
+      <div class="notesug" id="noteSug" hidden role="listbox" aria-label="之前寫過的備註"></div>
       <p class="note" id="e-hint"></p>
     </div>
     <div class="sheet-ft">
@@ -1252,10 +1265,10 @@ details.cat>.bd{padding:0 17px 8px 31px}
   <div data-sec="remind" hidden>
     <div class="card"><div class="hd"><h2>每日記帳提醒</h2></div>
       <div class="bd">
-        <p class="note">下載一個每天重複的行事曆事件，加進手機或電腦的行事曆後，每天會在這個時間提醒你記帳；點提醒裡的連結就能打開餘裕。要停止提醒，到行事曆刪除這個事件即可。</p>
+        <p class="note">下載一個每天重複的行事曆事件，加進手機或電腦的行事曆後，每天會在這個時間提醒你記帳；點提醒裡的連結就能打開 Cashwish。要停止提醒，到行事曆刪除這個事件即可。</p>
         <label class="remrow" for="i-rem"><span>提醒時間</span><input type="time" id="i-rem" step="300"></label>
         <button class="btn pri remdl" type="button" id="remIcs"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>下載行事曆提醒</button>
-        <p class="note">另外，如果前一天沒有記帳，打開餘裕時首頁的「今天要處理」會提醒你補記。</p>
+        <p class="note">另外，如果前一天沒有記帳，打開 Cashwish 時首頁的「今天要處理」會提醒你補記。</p>
       </div></div>
   </div>
 
@@ -2301,15 +2314,15 @@ function downloadIcs(){
   const d=new Date(), ymd=d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");
   const url=location.href.split("#")[0].split("?")[0];
   const stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+Z$/,"Z");
-  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//yuyu//daily reminder//ZH","CALSCALE:GREGORIAN","METHOD:PUBLISH",
+  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//cashwish//daily reminder//ZH","CALSCALE:GREGORIAN","METHOD:PUBLISH",
     "BEGIN:VTIMEZONE","TZID:Asia/Taipei","BEGIN:STANDARD","DTSTART:19700101T000000","TZOFFSETFROM:+0800","TZOFFSETTO:+0800","TZNAME:CST","END:STANDARD","END:VTIMEZONE",
     "BEGIN:VEVENT","UID:yuyu-daily-reminder@yuyu","DTSTAMP:"+stamp,
     "DTSTART;TZID=Asia/Taipei:"+ymd+"T"+hh+mm+"00","DURATION:PT5M","RRULE:FREQ=DAILY",
-    "SUMMARY:餘裕：今天記帳了嗎？","DESCRIPTION:花一分鐘把今天的花費記下來。\\n"+url,"URL:"+url,"TRANSP:TRANSPARENT",
-    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:餘裕：今天記帳了嗎？","TRIGGER:PT0M","END:VALARM",
+    "SUMMARY:Cashwish：今天記帳了嗎？","DESCRIPTION:花一分鐘把今天的花費記下來。\\n"+url,"URL:"+url,"TRANSP:TRANSPARENT",
+    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Cashwish：今天記帳了嗎？","TRIGGER:PT0M","END:VALARM",
     "END:VEVENT","END:VCALENDAR"];
   const blob=new Blob([lines.join("\r\n")+"\r\n"],{type:"text/calendar;charset=utf-8"});
-  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="yuyu-daily-reminder.ics";
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="cashwish-daily-reminder.ics";
   document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500);
   save(); toast("已下載，打開檔案加入行事曆");
 }
@@ -2712,7 +2725,7 @@ function paintStat(r){
     +'<span class="vv">'+fmt(x.v)+'</span></div>').join("");
 }
 
-let acctSec=null, acctDir="f", cardTab={id:null,tab:null};
+let acctSec=null, acctDir="f", cardTab={id:null,tab:null}, acctM=null;
 let acctTab="all"; try{ const v=localStorage.getItem("yuyu.acctTab"); if(["all","cash","bank","sec","card"].includes(v)) acctTab=v; }catch(e){}
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>requestAnimationFrame(()=>{ moveAtabUl(); moveStabUl(); }));
 document.addEventListener("scroll",e=>{ if(e.target&&e.target.id==="atabRow"){ const r0=e.target; r0.classList.toggle("ovf", r0.scrollLeft+r0.clientWidth<r0.scrollWidth-2); } },true);
@@ -2733,11 +2746,14 @@ function paintAcct(r){
   document.querySelectorAll("#acctMain [data-eye]").forEach(eb=>{
     eb.setAttribute("aria-pressed",String(hideBal)); eb.setAttribute("aria-label",hideBal?"顯示餘額":"隱藏餘額");
     eb.title=hideBal?"顯示餘額":"隱藏餘額"; setHTML(eb,hideBal?EYE.off:EYE.on); });
-  const upTo=isNow()?null:r.m;
-  const rowsOf=a=>S.txns.filter(t=>(t.acct===a.id||t.acct2===a.id)&&mk(t.date)===r.m).sort((x,y)=>x.date<y.date?1:x.date>y.date?-1:n(y.at)-n(x.at));
-  const payPill=st=> st.amount<=0 ? '<span class="pill">無應繳</span>'
+  // 第一層一律看今天；明細頁用自己的月份（acctM）
+  const NOWM=thisMonth(), DM=acctM||NOWM, dNow=DM===NOWM;
+  let upTo=null;
+  const rowsIn=(a,m)=>S.txns.filter(t=>(t.acct===a.id||t.acct2===a.id)&&mk(t.date)===m).sort((x,y)=>x.date<y.date?1:x.date>y.date?-1:n(y.at)-n(x.at));
+  const rowsOf=a=>rowsIn(a,NOWM);
+  const payPill=(st,cur)=> st.amount<=0 ? '<span class="pill">無應繳</span>'
       : (st.done||st.marked) ? '<span class="pill g">已繳款</span>'
-      : (st.overdue&&isNow()) ? '<span class="pill r">逾期</span>'
+      : (st.overdue&&cur!==false) ? '<span class="pill r">逾期</span>'
       : '<span class="pill a">'+md(st.p.due)+' 應繳</span>';
   txMask=hideBal;
   try{
@@ -2749,7 +2765,7 @@ function paintAcct(r){
   const sumOf=list=>{ const bc={}; list.forEach(a=>{ const c=a.currency||"TWD"; bc[c]=(bc[c]||0)+balanceOf(a,upTo); });
     return Object.entries(bc).map(([c,v])=>M(v,c)).join("　"); };
   const cardRow=a=>{
-    const st=stmtState(a,cardPeriods(a,r.m).key), pa=a.payAcct?acctOf(a.payAcct):null;
+    const st=stmtState(a,cardPeriods(a,NOWM).key), pa=a.payAcct?acctOf(a.payAcct):null;
     return '<button type="button" class="acard" data-aopen="'+a.id+'"><span class="ic k-card">'+ic(a)+'</span>'
       +'<span class="m"><b>'+esc(a.name)+'</b><span>繳款 '+md(st.p.due)+(pa?' · 從 '+esc(pa.name):' · 未指定繳款帳戶')+'</span></span>'
       +'<span class="v"><b>'+F(st.amount)+'</b>'+payPill(st)+'</span><span class="ar" aria-hidden="true">›</span></button>';
@@ -2784,10 +2800,14 @@ function paintAcct(r){
   const a=acctSec?acctOf(acctSec):null;
   if(acctSec&&!a) acctSec=null;
   if(a){
-    const rows=rowsOf(a), isCard=a.type==="card";
+    upTo=dNow?null:DM;
+    const rows=rowsIn(a,DM), isCard=a.type==="card";
+    const dnav='<div class="dmnav"><button type="button" class="btn nav" data-am="-1" aria-label="上個月">←</button><b>'+DM.replace("-","/")+(isCard?' 帳單':'')+'</b>'
+      +'<button type="button" class="btn nav" data-am="1" aria-label="下個月">→</button>'
+      +(dNow?'':'<button type="button" class="btn sm" data-am="0">回到本月</button>')+'</div>';
     let top, cardList=null;
     if(isCard){
-      const cp=cardPeriods(a,r.m);
+      const cp=cardPeriods(a,DM);
       const st=stmtState(a,cp.key), p=st.p, key=a.id+':'+st.key;
       const ac=cp.k===0?cp.open:null, showAc=!!ac;
       const settled=st.amount<=0||st.done||st.marked;
@@ -2810,7 +2830,7 @@ function paintAcct(r){
         top=tabs+'<div class="balbox"><span class="eyebrow">應繳帳單　'+per(p.s,p.e)+'</span><span class="v">'+M(st.amount,a.currency)+'</span>'
           +'<p class="note">繳款日 '+md(p.due)
           +(a.payAcct&&acctOf(a.payAcct)?'　從 '+esc(acctOf(a.payAcct).name)+' 扣款':'　<span style="color:var(--crit-ink)">未指定繳款帳戶</span>')+'</p>'
-          +'<span style="display:flex;gap:6px;flex-wrap:wrap">'+rec+payPill(st)+'</span></div>'
+          +'<span style="display:flex;gap:6px;flex-wrap:wrap">'+rec+payPill(st,dNow)+'</span></div>'
           +'<div class="fields" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">'
           +'<span class="fl">銀行帳單</span><input class="n'+(hideBal?' mask':'')+'" autocomplete="off" style="width:120px" data-stmt="'+a.id+':'+st.key+'" value="'+(st.bank===null?"":st.bank)+'" inputmode="numeric" placeholder="輸入核對">'
           +(diff!==null&&diff!==0?'<button class="btn sm" data-fixdiff="'+a.id+':'+st.key+'">補記差額'+(hideBal?'':' '+fmt(diff))+'</button>':'')+'</div>'
@@ -2823,8 +2843,8 @@ function paintAcct(r){
             +'<button class="edt" type="button" data-edittx="'+t.id+'" aria-label="編輯這筆繳款">'+PENCIL+'</button></div>'; }).join("");
         if(st.marked&&!pays.length) pay+='<div class="payrow ok"><span class="ic">'+CHK+'</span><span class="m"><b>已標記為已繳</b><span>沒有繳款紀錄，銀行餘額不會扣</span></span>'
             +'<button class="btn sm" data-unmark="'+key+'">取消標記</button></div>';
-        else if(st.remain>0) pay+='<div class="payrow'+(st.overdue&&isNow()?" late":"")+'"><span class="ic">'+CLK+'</span><span class="m"><b>'
-            +(pays.length?'尚欠 '+F(st.remain):'尚未繳款')+'</b><span>繳款日 '+md(p.due)+(st.overdue&&isNow()?' · 已逾期':'')+'</span></span>'
+        else if(st.remain>0) pay+='<div class="payrow'+(st.overdue&&dNow?" late":"")+'"><span class="ic">'+CLK+'</span><span class="m"><b>'
+            +(pays.length?'尚欠 '+F(st.remain):'尚未繳款')+'</b><span>繳款日 '+md(p.due)+(st.overdue&&dNow?' · 已逾期':'')+'</span></span>'
             +'<button class="btn sm pri" data-paycard="'+key+'">繳款'+(hideBal?'':' '+fmt(st.remain))+'</button></div>';
         cardList={title:per(p.s,p.e)+' 帳單明細', pay, rows:inPer(p.s,p.e), total:st.calc, bank:st.bank, diff};
       } else {
@@ -2835,7 +2855,7 @@ function paintAcct(r){
         cardList={title:per(ac.s,ac.e)+' 累積明細', pay:'', rows:inPer(ac.s,ac.e), total:accru, bank:null, diff:null};
       }
     } else {
-      top='<div class="balbox"><span class="eyebrow">'+(a.type==="sec"?"總成本":isNow()?"目前餘額":"月底餘額")+'</span>'
+      top='<div class="balbox"><span class="eyebrow">'+(a.type==="sec"?"總成本":dNow?"目前餘額":DM.replace("-","/")+" 月底餘額")+'</span>'
         +'<span class="v">'+M(balanceOf(a,upTo),a.currency)+'</span><p class="note">'
         +(a.balDate?'以 '+a.balDate.slice(5).replace("-","/")+' 的 '+M(n(a.balance),a.currency)+' 為基準，之後的記帳自動加減；那天以前的不影響餘額。'
                    :'以起始餘額 '+M(n(a.balance),a.currency)+' 為基準，所有記帳都會加減。')
@@ -2845,7 +2865,7 @@ function paintAcct(r){
       '<div class="card"><div class="hd"><span style="display:flex;gap:10px;align-items:center"><h2>'+esc(a.name)+'</h2>'
       +'<span class="pill'+(a.currency&&a.currency!=="TWD"?" a":"")+'">'+ATYPE[a.type]+' · '+esc(a.currency||"TWD")+'</span></span>'
       +'<span style="display:flex;gap:8px;align-items:center">'+eyeBtn()+'<button class="btn sm" data-editacct="'+a.id+'">編輯帳戶</button></span></div>'
-      +'<div class="bd">'+top+'</div></div>'
+      +'<div class="bd">'+dnav+top+'</div></div>'
       +(cardList
         ? '<div class="card"><div class="hd"><h2>'+cardList.title+'</h2><span class="fl">'+cardList.rows.length+' 筆</span></div>'
           +cardList.pay
@@ -2854,7 +2874,7 @@ function paintAcct(r){
           +(cardList.bank!==null?'<div class="sumrow sub"><span>銀行帳單 '+F(cardList.bank)+'</span>'
             +(cardList.diff===0?'<b style="color:var(--good-ink)">金額相符</b>':'<b style="color:var(--crit-ink)">差額 '+(hideBal?MASK:(cardList.diff>0?"+":"−")+fmt(Math.abs(cardList.diff)))+'</b>')+'</div>':'')
           +'</div></div>'
-        : '<div class="card"><div class="hd"><h2>'+r.m.replace("-","/")+' 明細</h2><span class="fl">'+rows.length+' 筆</span></div>'
+        : '<div class="card"><div class="hd"><h2>'+DM.replace("-","/")+' 明細</h2><span class="fl">'+rows.length+' 筆</span></div>'
           +'<div class="bd tight">'+(rows.map(txRow).join("")||'<p class="empty">這個月沒有紀錄。用上方的箭頭切換月份。</p>')+'</div></div>'));
   }
   } finally { txMask=false; }
@@ -2911,9 +2931,30 @@ function buildEntry(){
   const a=acctOf(u.acct);
   $("#curSym").textContent=(a&&a.currency&&a.currency!=="TWD")?a.currency:"NT$";
   if(!$("#e-date").value) $("#e-date").value=defaultDate();
-  const seen=[...new Set(S.txns.map(t=>t.note).filter(Boolean))].reverse().slice(0,60);
-  $("#noteList").innerHTML=seen.map(x=>'<option value="'+esc(x)+'"></option>').join("");
+  if(document.activeElement===$("#e-note")) paintNoteSug();
   entryHint();
+}
+/* 備註建議：同方向的歷史備註，同類別的排最前面，再依次數、最近使用排序 */
+function noteSuggest(q){
+  const d=S.ui.dir, cat=d==="transfer"?"":S.ui.cat, m=new Map();
+  S.txns.forEach((t,i)=>{ const v=(t.note||"").trim(); if(!v||t.dir!==d||t.ruleId||t.stmtOf||t.dir==="settle") return;
+    let o=m.get(v); if(!o){ o={v,n:0,c:0,last:""}; m.set(v,o); }
+    o.n++; if(cat&&t.cat===cat) o.c++; const k=(t.date||"")+String(t.at||i).padStart(15,"0"); if(k>o.last) o.last=k; });
+  q=(q||"").trim().toLowerCase();
+  let a=[...m.values()];
+  if(q) a=a.filter(o=>o.v.toLowerCase().includes(q)&&o.v.toLowerCase()!==q);
+  a.sort((x,y)=>(y.c>0)-(x.c>0)||(q?(y.v.toLowerCase().startsWith(q))-(x.v.toLowerCase().startsWith(q)):0)||y.c-x.c||y.n-x.n||(y.last>x.last?1:y.last<x.last?-1:0));
+  return a.slice(0,8);
+}
+function paintNoteSug(){
+  const box=$("#noteSug"), f=$("#e-note"); if(!box||!f) return;
+  const list=noteSuggest(f.value), c=catOf(S.ui.cat);
+  if(!list.length){ box.hidden=true; box.innerHTML=""; return; }
+  const hasCat=list.some(o=>o.c>0);
+  box.innerHTML='<span class="lb">'+(hasCat&&c&&S.ui.dir!=="transfer"?esc(c.name)+"常用":"之前寫過")+'</span>'
+    +list.map(o=>'<button type="button" class="chip'+(o.c>0?" mine":"")+'" role="option" data-note="'+esc(o.v)+'">'+esc(o.v)+'</button>').join("");
+  const was=box.hidden; box.hidden=false;
+  if(was) requestAnimationFrame(()=>box.scrollIntoView({block:"nearest",behavior:RM()?"auto":"smooth"}));
 }
 function entryHint(){
   const d=S.ui.dir, c=catOf(S.ui.cat), p=projOf(S.ui.proj);
@@ -3681,6 +3722,9 @@ document.addEventListener("click", e=>{
 /* ================= 事件 ================= */
 const inLists = el => !!(el&&el.closest&&(el.closest("#p-setup")||el.closest("#p-acct")));
 
+document.addEventListener("focusin",e=>{ if(e.target&&e.target.id==="e-note") paintNoteSug(); });
+document.addEventListener("focusout",e=>{ if(e.target&&e.target.id==="e-note") setTimeout(()=>{ if(document.activeElement!==$("#e-note")) $("#noteSug").hidden=true; },120); });
+document.addEventListener("pointerdown",e=>{ if(e.target.closest&&e.target.closest("#noteSug")) e.preventDefault(); });
 document.addEventListener("input", e=>{
   const t=e.target; if(!(t instanceof HTMLElement)) return;
   let hit=true, re=false;
@@ -3691,7 +3735,8 @@ document.addEventListener("input", e=>{
   else if(t.id==="i-buf") S.bufferPct=n(t.value);
   else if(t.id==="i-rem"){ if(/^\d{2}:\d{2}$/.test(t.value)) S.remindAt=t.value; }
   else if(t.id==="i-day"){ S.payDay=Math.min(28,Math.max(1,n(t.value))); buildLists(); }
-  else if(t.id==="e-amt"||t.id==="e-note"||t.id==="impBox"||/^sa-/.test(t.id)||/^ad-/.test(t.id)||/^ed-/.test(t.id)) return;
+  else if(t.id==="e-note"){ paintNoteSug(); return; }
+  else if(t.id==="e-amt"||t.id==="impBox"||/^sa-/.test(t.id)||/^ad-/.test(t.id)||/^ed-/.test(t.id)) return;
   else if(t.id==="tx-date"){ const cur=$("#tx-proj").value; $("#tx-proj").innerHTML=projOptions(t.value,cur,cur===txProjOrig); if(!$("#tx-proj").value) $("#tx-proj").value="p0"; return; }
   else if(t.id==="e-date"){ const p=autoProject(t.value); if(p!==S.ui.proj&&p!=="p0"){ S.ui.proj=p; } refreshEntryProj(); entryHint();
     if(t.value&&mk(t.value)===VM()&&t.value!==calDay){ calDay=t.value; paintTxList(calc()); } return; }
@@ -3795,6 +3840,7 @@ document.addEventListener("click", async e=>{
   if(t.id==="mToday"){ S.ui.viewMonth=thisMonth(); $("#e-date").value=defaultDate(); renderAll(); save(); return; }
 
   const db=t.closest("[data-dir]"); if(db){ S.ui.dir=db.dataset.dir; buildEntry(); save(); return; }
+  { const nt=t.closest("[data-note]"); if(nt){ const f=$("#e-note"); f.value=nt.dataset.note; $("#noteSug").hidden=true; return; } }
   const chip=t.closest("[data-cat]"); if(chip){ S.ui.cat=chip.dataset.cat; buildEntry(); save(); return; }
   const sc=t.closest("[data-scope]");
   if(sc){ S.ui.scope=sc.dataset.scope;
@@ -3879,7 +3925,8 @@ document.addEventListener("click", async e=>{
   if(t.closest("#addAcctBtn")){ openAcct(acctTab==="all"?"cash":acctTab,null); return; }
   { const at=t.closest("[data-adtype]"); if(at){ adType=at.dataset.adtype; adApply(); return; } }
   const ao=t.closest("[data-aopen]");
-  if(ao){ acctSec=ao.dataset.aopen; acctDir="f"; cardTab={id:null,tab:null}; paintAcct(calc()); renderAcct(); window.scrollTo(0,0); return; }
+  { const am=t.closest("[data-am]"); if(am){ const v=+am.dataset.am; acctM=v===0?thisMonth():addMonth(acctM||thisMonth(),v); paintAcct(calc()); return; } }
+  if(ao){ acctSec=ao.dataset.aopen; acctM=thisMonth(); acctDir="f"; cardTab={id:null,tab:null}; paintAcct(calc()); renderAcct(); window.scrollTo(0,0); return; }
   if(t.closest("[data-aback]")){ acctSec=null; acctDir="b"; renderAcct(); window.scrollTo(0,0); return; }
   if(t.closest("#searchBtn")){ openSearch(); return; }
   if(t.id==="sClose"){ closeSearch(); return; }
@@ -3981,10 +4028,10 @@ document.addEventListener("click", async e=>{
   if(t.dataset.del){ const k=t.dataset.del;
     S[k]=S[k].filter(x=>x.id!==t.dataset.id); buildLists(); buildEntry(); paint(); save(); return; }
 
-  if(t.id==="expJson"){ await download("yuyu-backup-"+todayISO()+".json", JSON.stringify(S,null,2)); return; }
+  if(t.id==="expJson"){ await download("cashwish-backup-"+todayISO()+".json", JSON.stringify(S,null,2)); return; }
   if(t.id==="expCsv"){
     if(!S.txns.length){ $("#expNote").textContent="還沒有交易可以匯出。"; return; }
-    await download("yuyu-txns-"+todayISO()+".csv", buildCSV()); return;
+    await download("cashwish-txns-"+todayISO()+".csv", buildCSV()); return;
   }
   if(t.id==="impGo"){
     const raw=$("#impBox").value.trim();
@@ -4081,6 +4128,20 @@ function applyTheme(){
 const TABNAME={now:"首頁",acct:"帳戶",entry:"記帳",stat:"統計",setup:"設定"};
 const TABS=["now","acct","entry","stat","setup"];
 let curTab=null, tabDone=null; const tabScroll={};
+const MONTH_TABS=["now","entry","stat"];
+function showMonthBar(on,anim){
+  const el=document.querySelector("header .mnav"); if(!el) return;
+  if(!on&&!$("#mPop").hidden) openMPop(false);
+  if(el.hidden===!on) return;
+  if(el._an){ el._an.cancel(); el._an=null; }
+  if(!anim||RM()||!el.animate){ el.hidden=!on; return; }
+  if(on){ el.hidden=false; const h=el.offsetHeight; el.style.overflow="hidden";
+    el._an=el.animate([{height:"0px",opacity:0,marginTop:"-10px"},{height:h+"px",opacity:1,marginTop:"0px"}],{duration:240,easing:EASE});
+    el._an.onfinish=()=>{ el.style.overflow=""; el._an=null; }; }
+  else { const h=el.offsetHeight; el.style.overflow="hidden";
+    el._an=el.animate([{height:h+"px",opacity:1,marginTop:"0px"},{height:"0px",opacity:0,marginTop:"-10px"}],{duration:200,easing:EASE});
+    el._an.onfinish=()=>{ el.hidden=true; el.style.overflow=""; el._an=null; }; }
+}
 function goTab(tab){
   const prev=curTab;
   if(prev&&prev!==tab){
@@ -4094,6 +4155,7 @@ function goTab(tab){
   if(tab==="setup"){ setupNav=[]; renderSetup(false); }
   if(tab==="now"&&nowSec){ nowSec=null; renderNow(false); }
   if(tab==="acct"&&acctSec){ acctSec=null; renderAcct(false); }
+  showMonthBar(MONTH_TABS.includes(tab), !!prev);
   if(tab==="stat"&&statSec){ statSec=null; renderStatSub(false); }
   const inP=$("#p-"+tab), outP=(prev&&prev!==tab)?$("#p-"+prev):null;
   const slide=!!outP&&!!inP.animate&&!RM();
