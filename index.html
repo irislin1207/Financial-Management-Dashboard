@@ -2770,7 +2770,7 @@ function moveAtabUl(){
   const row=b.parentElement, rr=row.getBoundingClientRect(), sr=sp.getBoundingClientRect();
   ul.style.width=sr.width+"px"; ul.style.transform="translateX("+(sr.left-rr.left+row.scrollLeft)+"px)";
   if(first){ void ul.offsetWidth; ul.style.transition=""; ul.dataset.ready="1"; }
-  if(b.scrollIntoView&&b.offsetLeft+b.offsetWidth>b.parentElement.clientWidth+b.parentElement.scrollLeft) b.scrollIntoView({inline:"nearest",block:"nearest"});
+  if(b.offsetLeft+b.offsetWidth>row.clientWidth+row.scrollLeft) row.scrollLeft=b.offsetLeft+b.offsetWidth-row.clientWidth;
 }
 const eyeBtn=()=>'<button class="eye" data-eye type="button" aria-pressed="'+hideBal+'" aria-label="'+(hideBal?"顯示餘額":"隱藏餘額")+'">'+(hideBal?EYE.off:EYE.on)+'</button>';
 function paintAcct(r){
@@ -2978,6 +2978,16 @@ function noteSuggest(q){
   a.sort((x,y)=>(y.c>0)-(x.c>0)||(q?(y.v.toLowerCase().startsWith(q))-(x.v.toLowerCase().startsWith(q)):0)||y.c-x.c||y.n-x.n||(y.last>x.last?1:y.last<x.last?-1:0));
   return a.slice(0,8);
 }
+/* 只捲動視窗內容區，不動整個頁面（scrollIntoView 在手機上會把整頁捲到最上面） */
+function revealNoteSug(box){
+  const bd=box.closest(".sheet-bd"), f=$("#e-note"); if(!bd||box.hidden) return;
+  const vv=window.visualViewport, cr=bd.getBoundingClientRect(), br=box.getBoundingClientRect(), fr=f.getBoundingClientRect();
+  const bottom=Math.min(cr.bottom, vv?vv.offsetTop+vv.height:innerHeight)-8;
+  let d=br.bottom-bottom;
+  if(d<=0) return;
+  d=Math.min(d, fr.top-(cr.top+8));           // 不要把備註欄本身捲出畫面
+  if(d>0) bd.scrollTo({top:bd.scrollTop+d, behavior:RM()?"auto":"smooth"});
+}
 function paintNoteSug(){
   const box=$("#noteSug"), f=$("#e-note"); if(!box||!f) return;
   const list=noteSuggest(f.value), c=catOf(S.ui.cat);
@@ -2986,7 +2996,7 @@ function paintNoteSug(){
   box.innerHTML='<span class="lb">'+(hasCat&&c&&S.ui.dir!=="transfer"?esc(c.name)+"常用":"之前寫過")+'</span>'
     +list.map(o=>'<button type="button" class="chip'+(o.c>0?" mine":"")+'" role="option" data-note="'+esc(o.v)+'">'+esc(o.v)+'</button>').join("");
   const was=box.hidden; box.hidden=false;
-  if(was) requestAnimationFrame(()=>box.scrollIntoView({block:"nearest",behavior:RM()?"auto":"smooth"}));
+  if(was) setTimeout(()=>revealNoteSug(box),320);
 }
 function entryHint(){
   const d=S.ui.dir, c=catOf(S.ui.cat), p=projOf(S.ui.proj);
@@ -4261,6 +4271,12 @@ document.addEventListener("keydown",e=>{
 (function(){ const vv=window.visualViewport, r=document.documentElement.style;
   const up=()=>{ if(!vv) return; r.setProperty("--vvh",vv.height+"px"); r.setProperty("--vvt",vv.offsetTop+"px"); };
   if(vv){ vv.addEventListener("resize",up); vv.addEventListener("scroll",up); up(); } })();
+/* 開視窗時記住背後頁面的位置；手機鍵盤可能把背後整頁捲走，關閉時捲回原位 */
+(function(){ let y=null;
+  const op=HTMLDialogElement.prototype.showModal;
+  HTMLDialogElement.prototype.showModal=function(){ if(!document.querySelector("dialog[open]")) y=window.scrollY; return op.apply(this,arguments); };
+  document.addEventListener("close",()=>{ if(y!=null&&!document.querySelector("dialog[open]")){ const t=y; y=null; requestAnimationFrame(()=>{ if(Math.abs(window.scrollY-t)>2) window.scrollTo(0,t); }); } },true);
+})();
 /* 對話框關閉時淡出 */
 document.querySelectorAll("dialog").forEach(d=>{
   const native=d.close.bind(d);
