@@ -4291,7 +4291,6 @@ function normalize(o){
       a.marked[addMonth(tm,-1)]=true; a.marked[addMonth(tm,-2)]=true; if(a.paid) a.marked[tm]=true; }
     delete a.paid; delete a.stmtBank;
   });
-  ["fixed","annual","shared","goals"].forEach(k=>s[k].forEach(o=>{ delete o.cat; }));
   s.goals.forEach(g=>{ if(g.cat===undefined) g.cat=""; });
   s.projects.forEach(p=>{ if(p.cap===undefined) p.cap=0;
     if(p.kind==="recurring"&&p.id!=="p0"&&!p.rollFrom) p.rollFrom=thisMonth(); });     // 不回溯以前的月份
