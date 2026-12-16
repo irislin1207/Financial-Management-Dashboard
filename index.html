@@ -270,8 +270,9 @@ dialog::backdrop{background:rgba(8,12,10,.5)}
   color:var(--accent-ink); padding:6px 10px 6px 0; display:flex; align-items:center; gap:6px}
 .crumb .bk:hover{opacity:.75}
 .crumb .now{font-weight:700; font-size:1.05rem}
-.crumb.acrumb{display:grid; grid-template-columns:86px minmax(0,1fr) 86px; gap:6px; min-height:52px; align-items:center}
-.acrumb .bk{padding:10px 8px 10px 0}
+.crumb.acrumb{display:grid; grid-template-columns:44px minmax(0,1fr) 44px; gap:10px; min-height:52px; align-items:center; padding-top:6px}
+.acrumb .btn.cbk{width:44px; height:44px; min-height:0; padding:0; border-radius:50%; display:inline-flex; align-items:center; justify-content:center}
+.acrumb .btn.cbk svg{width:18px; height:18px}
 #acctDetail>.card:first-child>.bd{padding-top:16px}
 .acrumb .bk{justify-self:start}
 .acrumb .now{display:flex; align-items:center; justify-content:center; gap:8px; min-width:0}
@@ -282,6 +283,10 @@ dialog::backdrop{background:rgba(8,12,10,.5)}
 .acrumb .acts .eye,.acrumb .acts .btn.icon{width:40px; height:40px; min-height:0; padding:0; border-radius:50%; display:inline-flex; align-items:center; justify-content:center}
 .acrumb .acts .btn.icon svg{width:17px; height:17px}
 .dmnav{justify-content:center}
+.balbox .bhd{display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap}
+.balbox .bst{display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end}
+.balbox .bst .pill{display:inline-flex; align-items:center; gap:4px}
+.balbox .bst .pill svg{width:12px; height:12px}
 
 .gcard{display:grid; grid-template-columns:1fr auto; gap:14px; align-items:center;
   padding:22px 20px; cursor:pointer; background:var(--surface);
@@ -583,7 +588,7 @@ input,select,textarea{border-radius:14px}
 .ic.k-plan{background:var(--good-soft); color:var(--good-ink)}
 .ic.k-move{background:var(--focus-soft); color:var(--focus-ink)}
 .ic.k-sched{background:var(--crit-soft); color:var(--crit-ink)}
-.ic.k-card{background:var(--accent-soft); color:var(--accent-ink)}
+.todo .ic.k-card{background:var(--accent-soft); color:var(--accent-ink)}
 .todo .nm{min-width:0}
 .todo .nm b{font-size:.93rem; font-weight:800}
 .todo .nm b em{font-style:normal; margin-left:6px; font-variant-numeric:tabular-nums}
@@ -2846,9 +2851,10 @@ function paintAcct(r){
   if(a){
     upTo=dNow?null:DM;
     const rows=rowsIn(a,DM), isCard=a.type==="card";
-    const dnav='<div class="dmnav"><button type="button" class="btn nav" data-am="-1" aria-label="上個月">←</button><b>'+DM.replace("-","/")+(isCard?' 帳單':'')+'</b>'
-      +'<button type="button" class="btn nav" data-am="1" aria-label="下個月">→</button>'
-      +(dNow?'':'<button type="button" class="btn sm" data-am="0">回到本月</button>')+'</div>';
+    let navLbl=DM.replace("-","/");
+    const mkNav=()=>'<div class="dmnav"><button type="button" class="btn nav" data-am="-1" aria-label="'+(isCard?'上一期':'上個月')+'">←</button><b>'+navLbl+'</b>'
+      +'<button type="button" class="btn nav" data-am="1" aria-label="'+(isCard?'下一期':'下個月')+'">→</button>'
+      +(dNow?'':'<button type="button" class="btn sm" data-am="0">'+(isCard?'回到本期':'回到本月')+'</button>')+'</div>';
     let top, cardList=null;
     if(isCard){
       const cp=cardPeriods(a,DM);
@@ -2866,19 +2872,21 @@ function paintAcct(r){
         +'<button type="button" data-cardtab="bill" aria-pressed="'+(tab==="bill")+'">本期帳單</button>'
         +'<button type="button" data-cardtab="open" aria-pressed="'+(tab==="open")+'">累積中</button></div>':'';
       const CHK='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+      navLbl=tab==="bill"?per(p.s,p.e):per(ac.s,ac.e);
       const CLK='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
       if(tab==="bill"){
         const diff=st.bank===null?null:st.bank-st.calc;
-        let rec='<span class="pill">未對帳</span>';
-        if(st.bank!==null) rec=diff===0?'<span class="pill g">已對帳</span>':'<span class="pill r">差額'+(hideBal?'':' '+fmt(Math.abs(diff)))+'</span>';
-        top=tabs+'<div class="balbox"><span class="eyebrow">應繳帳單（'+esc(a.currency||"TWD")+'）　'+per(p.s,p.e)+'</span><span class="v">'+M(st.amount,a.currency)+'</span>'
+        // 右上角狀態：對帳結果＋還沒繳時的繳款狀態
+        let rec=st.bank===null?'':diff===0?'<span class="pill g">'+CHK+'已對帳</span>':'<span class="pill r">差額'+(hideBal?'':' '+fmt(Math.abs(diff)))+'</span>';
+        const unpaid=st.amount>0&&!(st.done||st.marked);
+        const payS=!unpaid?'':(st.overdue&&dNow)?'<span class="pill r">逾期</span>':'<span class="pill a">未繳</span>';
+        top=tabs+'<div class="balbox"><span class="bhd"><span class="eyebrow">應繳帳單（'+esc(a.currency||"TWD")+'）</span><span class="bst">'+payS+rec+'</span></span><span class="v">'+M(st.amount,a.currency)+'</span>'
           +'<p class="note">繳款日 '+md(p.due)
-          +(a.payAcct&&acctOf(a.payAcct)?'　從 '+esc(acctOf(a.payAcct).name)+' 扣款':'　<span style="color:var(--crit-ink)">未指定繳款帳戶</span>')+'</p>'
-          +'<span style="display:flex;gap:6px;flex-wrap:wrap">'+rec+payPill(st,dNow)+'</span></div>'
+          +(a.payAcct&&acctOf(a.payAcct)?'　從 '+esc(acctOf(a.payAcct).name)+' 扣款':'　<span style="color:var(--crit-ink)">未指定繳款帳戶</span>')+'</p></div>'
           +'<div class="fields" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">'
           +'<span class="fl">銀行帳單</span><input class="n'+(hideBal?' mask':'')+'" autocomplete="off" style="width:120px" data-stmt="'+a.id+':'+st.key+'" value="'+(st.bank===null?"":st.bank)+'" inputmode="numeric" placeholder="輸入核對">'
           +(diff!==null&&diff!==0?'<button class="btn sm" data-fixdiff="'+a.id+':'+st.key+'">補記差額'+(hideBal?'':' '+fmt(diff))+'</button>':'')+'</div>'
-          +'<p class="note">'+(st.phase!=="closed"?'這一期還沒結帳，金額還會增加。':'')+'明細只列這一期（'+per(p.s,p.e)+'）的消費，合計就是應繳金額；輸入銀行帳單金額後，應繳以銀行帳單為準。上方的箭頭可以切換到其他期。</p>';
+          +(st.phase!=="closed"?'<p class="note">這一期還沒結帳，金額還會增加。</p>':'');
         // 繳款紀錄：放在週期標題和明細之間
         const pays=S.txns.filter(t=>t.stmtOf===a.id&&t.stmtKey===st.key).sort((x,y)=>x.date<y.date?-1:1);
         let pay=pays.map(t=>{ const src=acctOf(t.acct);
@@ -2894,20 +2902,17 @@ function paintAcct(r){
       } else {
         const accru=sumCard(a.id,ac.s,ac.e), dd=Math.min(28,Math.max(1,n(a.due)));
         let nd=new Date(ac.e.getFullYear(),ac.e.getMonth(),dd); if(nd<=ac.e) nd=new Date(ac.e.getFullYear(),ac.e.getMonth()+1,dd);
-        top=tabs+'<div class="balbox"><span class="eyebrow">累積中（'+esc(a.currency||"TWD")+'）　'+per(ac.s,ac.e)+'</span><span class="v">'+M(accru,a.currency)+'</span>'
+        top=tabs+'<div class="balbox"><span class="eyebrow">累積中（'+esc(a.currency||"TWD")+'）</span><span class="v">'+M(accru,a.currency)+'</span>'
           +'<p class="note">'+md(ac.e)+' 結帳，預計 '+md(nd)+' 繳款。還沒結帳，但金額已經列入預留。</p></div>';
         cardList={title:per(ac.s,ac.e)+' 累積明細', pay:'', rows:inPer(ac.s,ac.e), total:accru, bank:null, diff:null};
       }
     } else {
       top='<div class="balbox"><span class="eyebrow">'+(a.type==="sec"?"總成本":dNow?"目前餘額":DM.replace("-","/")+" 月底餘額")+'（'+esc(a.currency||"TWD")+'）</span>'
-        +'<span class="v">'+M(balanceOf(a,upTo),a.currency)+'</span><p class="note">'
-        +(a.balDate?'以 '+a.balDate.slice(5).replace("-","/")+' 的 '+M(n(a.balance),a.currency)+' 為基準，之後的記帳自動加減；那天以前的不影響餘額。'
-                   :'以起始餘額 '+M(n(a.balance),a.currency)+' 為基準，所有記帳都會加減。')
-        +'要校正餘額，按右上角的鉛筆填入實際數字。</p></div>';
+        +'<span class="v">'+M(balanceOf(a,upTo),a.currency)+'</span></div>';
     }
     if(acctSec===a.id) setAcctCrumb(a);
     setHTML($("#acctDetail"),
-      '<div class="card"><div class="bd">'+dnav+top+'</div></div>'
+      '<div class="card"><div class="bd">'+mkNav()+top+'</div></div>'
       +(cardList
         ? '<div class="card"><div class="hd"><h2>'+cardList.title+'</h2><span class="fl">'+cardList.rows.length+' 筆</span></div>'
           +cardList.pay
@@ -2929,15 +2934,15 @@ const ATICON={
   sec:'<path d="M4 19h16"/><path d="M5 15l4.5-4.5 3.5 3L19 7.5"/><path d="M15 7.5h4v4"/>',
   card:'<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/>'};
 function setAcctCrumb(a){
-  setHTML($("#acctCrumb"),'<button class="bk" data-aback>‹ 帳戶</button>'
-    +'<span class="now"><span class="tic k-'+a.type+'" role="img" aria-label="'+ATYPE[a.type]+'"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(ATICON[a.type]||"")+'</svg></span>'
-    +'<b>'+esc(a.name)+'</b></span>'
-    +'<span class="acts">'+eyeBtn()+'<button class="btn icon" type="button" data-editacct="'+a.id+'" aria-label="編輯帳戶" title="編輯帳戶">'+PENCIL+'</button></span>');
+  setHTML($("#acctCrumb"),'<button class="btn icon cbk" type="button" data-aback aria-label="返回帳戶" title="返回帳戶"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>'
+    +'<span class="now"><b>'+esc(a.name)+'</b></span>'
+    +'<button class="btn icon cbk" type="button" data-editacct="'+a.id+'" aria-label="編輯帳戶" title="編輯帳戶">'+PENCIL+'</button>');
   $("#acctCrumb").classList.add("acrumb");
 }
 function renderAcct(animate){
   const a=acctSec?acctOf(acctSec):null, main=$("#acctMain"), sub=$("#acctSub"), crumb=$("#acctCrumb");
   main.hidden=!!a; sub.hidden=!a; crumb.hidden=!a;
+  { const hd=document.querySelector("header"); if(hd&&curTab==="acct") hd.hidden=!!a; }
   if(a) setAcctCrumb(a);
   if(animate!==false){ setupDir=acctDir; anim(a?sub:main); }
   if(!a) requestAnimationFrame(moveAtabUl);
@@ -4197,6 +4202,7 @@ const MONTH_TABS=["now","entry","stat"];
 const PAGE_TITLE={acct:"帳戶",entry:"記帳",stat:"統計",setup:"設定"};
 let WM_HTML=null;
 function placeHeader(tab){
+  { const hd=document.querySelector("header"); if(hd) hd.hidden=(tab==="acct"&&!!acctSec); }
   const h=$("#pageTitle"), nav=document.querySelector(".mnav"), save=$("#saveState");
   if(WM_HTML==null) WM_HTML=h.innerHTML;
   if(tab==="now"){ if(!h.querySelector(".wm")) h.innerHTML=WM_HTML; }
