@@ -270,6 +270,18 @@ dialog::backdrop{background:rgba(8,12,10,.5)}
   color:var(--accent-ink); padding:6px 10px 6px 0; display:flex; align-items:center; gap:6px}
 .crumb .bk:hover{opacity:.75}
 .crumb .now{font-weight:700; font-size:1.05rem}
+.crumb.acrumb{display:grid; grid-template-columns:86px minmax(0,1fr) 86px; gap:6px; min-height:52px; align-items:center}
+.acrumb .bk{padding:10px 8px 10px 0}
+#acctDetail>.card:first-child>.bd{padding-top:16px}
+.acrumb .bk{justify-self:start}
+.acrumb .now{display:flex; align-items:center; justify-content:center; gap:8px; min-width:0}
+.acrumb .now b{font-size:1.15rem; font-weight:900; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.acrumb .tic{width:30px; height:30px; flex:none; border-radius:50%; display:flex; align-items:center; justify-content:center}
+.acrumb .tic svg{width:16px; height:16px}
+.acrumb .acts{justify-self:end; display:flex; gap:6px}
+.acrumb .acts .eye,.acrumb .acts .btn.icon{width:40px; height:40px; min-height:0; padding:0; border-radius:50%; display:inline-flex; align-items:center; justify-content:center}
+.acrumb .acts .btn.icon svg{width:17px; height:17px}
+.dmnav{justify-content:center}
 
 .gcard{display:grid; grid-template-columns:1fr auto; gap:14px; align-items:center;
   padding:22px 20px; cursor:pointer; background:var(--surface);
@@ -2859,7 +2871,7 @@ function paintAcct(r){
         const diff=st.bank===null?null:st.bank-st.calc;
         let rec='<span class="pill">未對帳</span>';
         if(st.bank!==null) rec=diff===0?'<span class="pill g">已對帳</span>':'<span class="pill r">差額'+(hideBal?'':' '+fmt(Math.abs(diff)))+'</span>';
-        top=tabs+'<div class="balbox"><span class="eyebrow">應繳帳單　'+per(p.s,p.e)+'</span><span class="v">'+M(st.amount,a.currency)+'</span>'
+        top=tabs+'<div class="balbox"><span class="eyebrow">應繳帳單（'+esc(a.currency||"TWD")+'）　'+per(p.s,p.e)+'</span><span class="v">'+M(st.amount,a.currency)+'</span>'
           +'<p class="note">繳款日 '+md(p.due)
           +(a.payAcct&&acctOf(a.payAcct)?'　從 '+esc(acctOf(a.payAcct).name)+' 扣款':'　<span style="color:var(--crit-ink)">未指定繳款帳戶</span>')+'</p>'
           +'<span style="display:flex;gap:6px;flex-wrap:wrap">'+rec+payPill(st,dNow)+'</span></div>'
@@ -2882,22 +2894,20 @@ function paintAcct(r){
       } else {
         const accru=sumCard(a.id,ac.s,ac.e), dd=Math.min(28,Math.max(1,n(a.due)));
         let nd=new Date(ac.e.getFullYear(),ac.e.getMonth(),dd); if(nd<=ac.e) nd=new Date(ac.e.getFullYear(),ac.e.getMonth()+1,dd);
-        top=tabs+'<div class="balbox"><span class="eyebrow">累積中　'+per(ac.s,ac.e)+'</span><span class="v">'+M(accru,a.currency)+'</span>'
+        top=tabs+'<div class="balbox"><span class="eyebrow">累積中（'+esc(a.currency||"TWD")+'）　'+per(ac.s,ac.e)+'</span><span class="v">'+M(accru,a.currency)+'</span>'
           +'<p class="note">'+md(ac.e)+' 結帳，預計 '+md(nd)+' 繳款。還沒結帳，但金額已經列入預留。</p></div>';
         cardList={title:per(ac.s,ac.e)+' 累積明細', pay:'', rows:inPer(ac.s,ac.e), total:accru, bank:null, diff:null};
       }
     } else {
-      top='<div class="balbox"><span class="eyebrow">'+(a.type==="sec"?"總成本":dNow?"目前餘額":DM.replace("-","/")+" 月底餘額")+'</span>'
+      top='<div class="balbox"><span class="eyebrow">'+(a.type==="sec"?"總成本":dNow?"目前餘額":DM.replace("-","/")+" 月底餘額")+'（'+esc(a.currency||"TWD")+'）</span>'
         +'<span class="v">'+M(balanceOf(a,upTo),a.currency)+'</span><p class="note">'
         +(a.balDate?'以 '+a.balDate.slice(5).replace("-","/")+' 的 '+M(n(a.balance),a.currency)+' 為基準，之後的記帳自動加減；那天以前的不影響餘額。'
                    :'以起始餘額 '+M(n(a.balance),a.currency)+' 為基準，所有記帳都會加減。')
-        +'要校正餘額，按「編輯帳戶」填入實際數字。</p></div>';
+        +'要校正餘額，按右上角的鉛筆填入實際數字。</p></div>';
     }
+    if(acctSec===a.id) setAcctCrumb(a);
     setHTML($("#acctDetail"),
-      '<div class="card"><div class="hd"><span style="display:flex;gap:10px;align-items:center"><h2>'+esc(a.name)+'</h2>'
-      +'<span class="pill'+(a.currency&&a.currency!=="TWD"?" a":"")+'">'+ATYPE[a.type]+' · '+esc(a.currency||"TWD")+'</span></span>'
-      +'<span style="display:flex;gap:8px;align-items:center">'+eyeBtn()+'<button class="btn sm" data-editacct="'+a.id+'">編輯帳戶</button></span></div>'
-      +'<div class="bd">'+dnav+top+'</div></div>'
+      '<div class="card"><div class="bd">'+dnav+top+'</div></div>'
       +(cardList
         ? '<div class="card"><div class="hd"><h2>'+cardList.title+'</h2><span class="fl">'+cardList.rows.length+' 筆</span></div>'
           +cardList.pay
@@ -2912,10 +2922,23 @@ function paintAcct(r){
   } finally { txMask=false; }
   renderAcct(false);
 }
+/* 帳戶類型圖示（跟「全部」列表同色） */
+const ATICON={
+  cash:'<path d="M3 7h18v10H3z"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 10v4M17.5 10v4"/>',
+  bank:'<path d="M3 10h18L12 4z"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>',
+  sec:'<path d="M4 19h16"/><path d="M5 15l4.5-4.5 3.5 3L19 7.5"/><path d="M15 7.5h4v4"/>',
+  card:'<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/>'};
+function setAcctCrumb(a){
+  setHTML($("#acctCrumb"),'<button class="bk" data-aback>‹ 帳戶</button>'
+    +'<span class="now"><span class="tic k-'+a.type+'" role="img" aria-label="'+ATYPE[a.type]+'"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(ATICON[a.type]||"")+'</svg></span>'
+    +'<b>'+esc(a.name)+'</b></span>'
+    +'<span class="acts">'+eyeBtn()+'<button class="btn icon" type="button" data-editacct="'+a.id+'" aria-label="編輯帳戶" title="編輯帳戶">'+PENCIL+'</button></span>');
+  $("#acctCrumb").classList.add("acrumb");
+}
 function renderAcct(animate){
   const a=acctSec?acctOf(acctSec):null, main=$("#acctMain"), sub=$("#acctSub"), crumb=$("#acctCrumb");
   main.hidden=!!a; sub.hidden=!a; crumb.hidden=!a;
-  if(a) setHTML(crumb,'<button class="bk" data-aback>‹ 帳戶</button><span class="now">'+esc(a.name)+'</span>');
+  if(a) setAcctCrumb(a);
   if(animate!==false){ setupDir=acctDir; anim(a?sub:main); }
   if(!a) requestAnimationFrame(moveAtabUl);
 }
