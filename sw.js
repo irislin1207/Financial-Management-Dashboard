@@ -2,7 +2,7 @@
    策略：App 本身用「網路優先、失敗回快取」，確保改版後一定拿到新程式碼；
         字型先回快取、背景更新。Firebase 的請求一律不攔截。 */
 
-const VERSION = "cashwish-v4";
+const VERSION = "cashwish-v5";
 const FONTS = "yuyu-fonts-v1";
 const SHELL = [
   "./",
