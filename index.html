@@ -1126,6 +1126,12 @@ details.cat .cs{display:none}
 /* 主題：深淺模式分段 */
 .thmseg button{min-height:42px}
 #p-setup [data-sec="look"]>.card>.bd{padding-top:16px}
+/* v4.2 日期顯示、明細頁 */
+.dbox{position:relative; display:block}
+.dbox input[type="date"]{color:transparent!important; -webkit-text-fill-color:transparent}
+.dbox input[type="date"]::-webkit-datetime-edit{color:transparent}
+.dshow{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; font-size:1rem; font-weight:500; color:var(--ink); font-variant-numeric:tabular-nums}
+
 </style>
 
 </head>
@@ -1309,13 +1315,13 @@ details.cat .cs{display:none}
 
 <dialog id="entryDlg" aria-labelledby="entryTitle">
   <div class="sheet">
-    <div class="sheet-hd"><h2 id="entryTitle">記一筆</h2><span class="fl" id="entryFl" style="margin-right:auto"></span>
+    <div class="sheet-hd"><h2 id="entryTitle">記帳</h2><span class="fl" id="entryFl" style="margin-right:auto"></span>
       <button class="btn x" type="button" id="entry-x" aria-label="關閉">✕</button></div>
     <div class="sheet-bd entry">
       <div class="dirbar" id="dirBar"></div>
+      <div class="fld" id="catWrap"><span>類別</span><div class="chips" id="e-cats"></div></div>
       <label class="fld"><span id="noteLbl">項目 / 名稱</span><input type="text" id="e-note" placeholder="選填" autocomplete="off" aria-controls="noteSug"></label>
       <div class="notesug" id="noteSug" hidden role="listbox" aria-label="之前寫過的項目"></div>
-      <div class="fld" id="catWrap"><span>類別</span><div class="chips" id="e-cats"></div></div>
       <div class="grid2">
         <label class="fld"><span>金額（<i id="curSym">NT$</i>）</span><input class="n" id="e-amt" inputmode="decimal" placeholder="0"></label>
         <label class="fld"><span>日期</span><input type="date" id="e-date"></label>
@@ -2786,14 +2792,14 @@ function txApplyDir(){
     .map(c=>'<option value="'+c.id+'"'+(keep===c.id?" selected":"")+'>'+esc(c.name)+'</option>').join("");
   $("#tx-cat").dataset.ready="1"; paintTxCats();
   const opts=(sel,f)=>S.accounts.filter(f).map(a=>'<option value="'+a.id+'"'+(sel===a.id?" selected":"")+'>'+esc(a.name)+' · '+(a.currency||"TWD")+'</option>').join("")||'<option value="">尚無帳戶</option>';
-  const a0=$("#tx-acct").dataset.ready?$("#tx-acct").value:t.acct, a2=$("#tx-acct2").dataset.ready?$("#tx-acct2").value:t.acct2;
-  $("#tx-acctWrap").hidden=d==="ap";
-  $("#tx-acctLbl").textContent=d==="transfer"?"轉出帳戶":d==="ar"?"付款帳戶":"帳戶";
+  const a0=$("#tx-acct").dataset.ready?$("#tx-acct").value:(t.dir==="ap"?(t.payAcct||""):t.acct), a2=$("#tx-acct2").dataset.ready?$("#tx-acct2").value:t.acct2;
+  $("#tx-acctWrap").hidden=false;
+  $("#tx-acctLbl").textContent=d==="transfer"?"轉出帳戶":(d==="ar"||d==="ap")?"付款帳戶":"帳戶";
   $("#tx-acct").innerHTML=opts(a0,a=>d==="settle"?a.type!=="card":true); $("#tx-acct").dataset.ready="1";
   $("#tx-acct2Wrap").hidden=d!=="transfer";
   $("#tx-acct2").innerHTML=opts(a2,()=>true); $("#tx-acct2").dataset.ready="1";
   const pk=presetKind(t);
-  $("#tx-projWrap").hidden=!((d==="out"||d==="ap"||d==="in")&&(!t.ruleId||pk));
+  $("#tx-projWrap").hidden=!((d==="out"||d==="ap"||d==="in"||d==="ar")&&(!t.ruleId||pk));
   $("#tx-tag").hidden=!pk; $("#tx-tag").textContent=pk;
 }
 function openTx(id){
@@ -2820,7 +2826,7 @@ function saveTx(){
   const amt=n($("#tx-amt").value), date=$("#tx-date").value, d=txDir;
   if(!(amt>0)){ $("#tx-hint").textContent="請輸入大於 0 的金額。"; $("#tx-amt").focus(); return; }
   if(!date){ $("#tx-hint").textContent="請選擇日期。"; return; }
-  const acct=d==="ap"?"":$("#tx-acct").value, acct2=d==="transfer"?$("#tx-acct2").value:(t.acct2||"");
+  const acct=d==="ap"?"":$("#tx-acct").value, payAcct=d==="ap"?$("#tx-acct").value:"", acct2=d==="transfer"?$("#tx-acct2").value:(t.acct2||"");
   if(d==="transfer"&&acct===acct2){ $("#tx-hint").textContent="轉出與轉入不能是同一個帳戶。"; return; }
   if(d==="transfer"&&!acct2){ $("#tx-hint").textContent="請選擇轉入帳戶。"; return; }
   if(t.goal){ const g=goalOf(t.goal); if(g) g.saved=Math.max(0,n(g.saved)+amt-n(t.amount)); }
@@ -2828,9 +2834,10 @@ function saveTx(){
     t.dir=d;
     if(d==="ar"||d==="ap") t.settled=false; else delete t.settled;
     if(d!=="transfer") t.acct2="";
-    if(!(d==="out"||d==="ap"||d==="in")) t.proj="p0";
+    if(!(d==="out"||d==="ap"||d==="in"||d==="ar")) t.proj="p0";
   }
   t.amount=amt; t.date=date; t.note=$("#tx-note").value.trim(); t.acct=acct; t.acct2=d==="transfer"?acct2:"";
+  if(d==="ap"&&payAcct) t.payAcct=payAcct; else delete t.payAcct;
   t.cat=$("#tx-catWrap").hidden?"":$("#tx-cat").value;
   if(!$("#tx-projWrap").hidden&&presetKind(t)){
     const pv=$("#tx-proj").value||"__pre";
@@ -2887,6 +2894,22 @@ function openMPop(on){
     let dx=0; if(r.right>vw-8) dx=vw-8-r.right; if(r.left+dx<8) dx=8-r.left; if(dx) pop.style.translate=dx+"px 0"; }
   if(on&&matchMedia("(hover:hover) and (pointer:fine)").matches){ const c=pop.querySelector('[aria-pressed="true"]')||pop.querySelector("button"); c&&c.focus(); }
 }
+/* 視窗裡的日期一律顯示 yyyy/mm/dd（原生日期選擇器照用） */
+const VALDESC=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value");
+function wrapDates(root){
+  (root||document).querySelectorAll('input[type="date"]').forEach(inp=>{
+    if(!inp.closest("#entryDlg,#txDlg,#acctDlg")||inp.parentElement.classList.contains("dbox")) return;
+    const w=document.createElement("span"); w.className="dbox"; inp.parentNode.insertBefore(w,inp); w.appendChild(inp);
+    const sh=document.createElement("span"); sh.className="dshow"; sh.setAttribute("aria-hidden","true"); w.appendChild(sh);
+    const up=()=>{ const v=VALDESC.get.call(inp); sh.textContent=v?v.replace(/-/g,"/"):"選擇日期"; };
+    Object.defineProperty(inp,"value",{configurable:true,get(){return VALDESC.get.call(this);},set(v){VALDESC.set.call(this,v);up();}});
+    inp.addEventListener("input",up); inp.addEventListener("change",up);
+    inp.addEventListener("click",()=>{ try{ inp.showPicker&&inp.showPicker(); }catch(e){} });
+    up();
+  });
+}
+function syncHeader(){ const hd=document.querySelector("header"); if(!hd) return;
+  hd.hidden=(curTab==="acct"&&!!acctSec)||(curTab==="stat"&&!!statSec)||(curTab==="setup"&&setupNav.length>0); }
 let statSec=null, statDir="f", catOpen={}, projSubName="", statTab="sum";
 try{ const v=localStorage.getItem("yuyu.statTab"); if(v==="rec"||v==="one") statTab=v; }catch(e){}
 function applyStatTab(){
@@ -2929,7 +2952,7 @@ function paintProjSub(r,p,rows,head){
     +'<div class="bd tight">'+(lst.map(txRow).join("")||'<p class="empty">沒有'+(projFilter==="in"?"收入":projFilter==="out"?"支出":"")+'紀錄。</p>')+'</div></div>');
 }
 document.addEventListener("toggle",e=>{ const d=e.target; if(d&&d.dataset&&d.dataset.catk!==undefined) catOpen[d.dataset.catk]=d.open; },true);
-function renderStatSub(animate){
+function renderStatSub(animate){ setTimeout(syncHeader,0);
   const on=!!statSec;
   $("#statMain").hidden=on; $("#statSub").hidden=!on; $("#statCrumb").hidden=!on;
   const pj=on&&statSec.startsWith("proj:");
@@ -3236,7 +3259,7 @@ function setAcctCrumb(a){
 function renderAcct(animate){
   const a=acctSec?acctOf(acctSec):null, main=$("#acctMain"), sub=$("#acctSub"), crumb=$("#acctCrumb");
   main.hidden=!!a; sub.hidden=!a; crumb.hidden=!a;
-  { const hd=document.querySelector("header"); if(hd&&curTab==="acct") hd.hidden=!!a; }
+  syncHeader();
   if(a) setAcctCrumb(a);
   if(animate!==false){ setupDir=acctDir; anim(a?sub:main); }
   if(!a) requestAnimationFrame(moveAtabUl);
@@ -3252,12 +3275,12 @@ function buildEntry(){
   }
   bar.querySelectorAll("[data-dir]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.dir===d)));
   moveDirInd();
-  const showCat=d!=="transfer", showAcct=d!=="ap", showA2=d==="transfer", showProj=d==="out"||d==="ap"||d==="in";
+  const showCat=d!=="transfer", showAcct=true, showA2=d==="transfer", showProj=d==="out"||d==="ap"||d==="in"||d==="ar";
   const kind=d==="in"?"in":"out", cats=S.cats.filter(c=>c.kind===kind);
   if(showCat&&!cats.some(c=>c.id===u.cat)) u.cat=(cats[0]||{}).id||"";
   $("#catWrap").hidden=!showCat; $("#acctWrap").hidden=!showAcct;
   $("#acct2Wrap").hidden=!showA2; $("#projWrap").hidden=!showProj;
-  $("#acctLbl").textContent=d==="transfer"?"轉出帳戶":d==="ar"?"付款帳戶":"帳戶";
+  $("#acctLbl").textContent=d==="transfer"?"轉出帳戶":(d==="ar"||d==="ap")?"付款帳戶":"帳戶";
   $("#noteLbl").textContent="項目 / 名稱";
 
   const catBox=$("#e-cats"), catSig=kind+"|"+cats.map(c=>c.id+":"+c.name).join(",");
@@ -3281,7 +3304,7 @@ function buildEntry(){
     +S.goals.map(g=>'<option value="'+g.id+'"'+(u.goal===g.id?" selected":"")+'>'+esc(g.name)+'</option>').join("");
 
   const c=catOf(u.cat);
-  $("#goalWrap").hidden = !(d==="out" && S.goals.length>0);
+  $("#goalWrap").hidden = true;
   const a=acctOf(u.acct);
   $("#curSym").textContent=(a&&a.currency&&a.currency!=="TWD")?a.currency:"NT$";
   if(!$("#e-date").value) $("#e-date").value=defaultDate();
@@ -3529,12 +3552,7 @@ function adApply(){
   $("#ad-balWrap").hidden=isCard; $("#ad-balDateWrap").hidden=isCard; $("#ad-payWrap").hidden=!isCard;
   $("#ad-cardWrap").hidden=!isCard;
   $("#ad-limWrap").hidden=!isCard;
-  $("#ad-hint").textContent = isCard
-    ? "結帳日決定一筆消費進哪一期帳單，繳款日決定何時扣款。繳款帳戶只讀取銀行帳戶。之後可以再改，只影響未來的月份。"
-    : adType==="sec"
-      ? "總成本是你投入這個證券帳戶的累計金額。現值需要即時股價，這個環境取不到，必須手動更新。"
-      : "填你在餘額日期那天實際看到的數字。那天以前的記帳不會再加減餘額，之後的才會；補記前幾天的帳不會重複扣款。"
-        +(a?"沒有改餘額或日期就不會重新設定基準。":"");
+  $("#ad-hint").textContent = "";
 }
 /* ================= 通用編輯面板 ================= */
 const DIRNAME={split:"各付各的",iPay:"我付全額",theyPay:"對方付全額"};
@@ -3766,6 +3784,7 @@ function openSettle(mode,id){
     const isAR = t.dir==="ar";
     title = isAR ? "收回款項" : "還款";
     lbl   = isAR ? "收款帳戶" : "付款帳戶";
+    if(!isAR&&t.payAcct) pre=t.payAcct;
     hint  = isAR
       ? "當初是從「"+((acctOf(t.acct)||{}).name||"？")+"」墊出去的，收回時可以進不同帳戶。這筆是沖銷，不算收入。"
       : "別人先幫你付的，現在還他。這筆是沖銷，不算支出（消費當下已經扣過額度）。";
@@ -4322,11 +4341,12 @@ document.addEventListener("click", async e=>{
     S.ui.proj=$("#e-proj").value; S.ui.goal=$("#e-goal").value;
     const tx={id:uid(), date:$("#e-date").value||defaultDate(), amount:amt, dir:d,
       acct:(d==="ap"?"":S.ui.acct), acct2:(d==="transfer"?S.ui.acct2:""),
-      cat:(d==="transfer"?"":S.ui.cat), proj:((d==="out"||d==="ap"||d==="in")?S.ui.proj:"p0"),
+      cat:(d==="transfer"?"":S.ui.cat), proj:((d==="out"||d==="ap"||d==="in"||d==="ar")?S.ui.proj:"p0"),
       note:$("#e-note").value.trim()};
     if(d==="ar"||d==="ap") tx.settled=false;
+    if(d==="ap"&&S.ui.acct) tx.payAcct=S.ui.acct;   // 應付：預計付款帳戶（還款時預設，不影響餘額）
     const c=catOf(S.ui.cat);
-    if(d==="out"&&S.ui.goal){ tx.goal=S.ui.goal; const g=goalOf(S.ui.goal); if(g) g.saved=n(g.saved)+amt; }
+    if(false&&d==="out"&&S.ui.goal){ tx.goal=S.ui.goal; const g=goalOf(S.ui.goal); if(g) g.saved=n(g.saved)+amt; }
     S.txns.push(tx);
     $("#e-amt").value=""; $("#e-note").value="";
     if(mk(tx.date)!==VM()) S.ui.viewMonth=mk(tx.date);
@@ -4598,7 +4618,7 @@ const MONTH_TABS=["now","entry","stat"];
 const PAGE_TITLE={acct:"帳戶",entry:"記帳",stat:"統計",setup:"設定"};
 let WM_HTML=null;
 function placeHeader(tab){
-  { const hd=document.querySelector("header"); if(hd) hd.hidden=(tab==="acct"&&!!acctSec); }
+  syncHeader();
   const h=$("#pageTitle"), nav=document.querySelector(".mnav"), save=$("#saveState");
   if(WM_HTML==null) WM_HTML=h.innerHTML;
   if(tab==="now"){ if(!h.querySelector(".wm4")) h.innerHTML=WM_HTML; }
@@ -4699,7 +4719,7 @@ document.addEventListener("keydown",e=>{
 /* 開視窗時記住背後頁面的位置；手機鍵盤可能把背後整頁捲走，關閉時捲回原位 */
 (function(){ let y=null;
   const op=HTMLDialogElement.prototype.showModal;
-  HTMLDialogElement.prototype.showModal=function(){ if(!document.querySelector("dialog[open]")) y=window.scrollY; return op.apply(this,arguments); };
+  HTMLDialogElement.prototype.showModal=function(){ wrapDates(this); if(!document.querySelector("dialog[open]")) y=window.scrollY; return op.apply(this,arguments); };
   document.addEventListener("close",()=>{ if(y!=null&&!document.querySelector("dialog[open]")){ const t=y; y=null; requestAnimationFrame(()=>{ if(Math.abs(window.scrollY-t)>2) window.scrollTo(0,t); }); } },true);
 })();
 /* 對話框關閉時淡出 */
@@ -4786,7 +4806,7 @@ function anim(el){
   void el.offsetWidth;                       // 重新觸發動畫
   el.classList.add(setupDir==="b"?"slide-b":"slide-f");
 }
-function renderSetup(animate){
+function renderSetup(animate){ setTimeout(syncHeader,0);
   const go=animate!==false;
   const crumb=$("#setupCrumb"), menu=$("#setupMenu");
   const cur=setupNav.length===2?setupNav[1]:null;
